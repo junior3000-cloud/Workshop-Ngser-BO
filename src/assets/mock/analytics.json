@@ -1,0 +1,40 @@
+{
+  "totalReponses": 156,
+  "tauxCompletion": 62.9,
+  "satisfactionCharts": [
+    {
+      "questionId": "q1",
+      "label": "Note globale (étoiles)",
+      "chartType": "stars",
+      "data": [
+        { "label": "5 étoiles", "value": 68 },
+        { "label": "4 étoiles", "value": 52 },
+        { "label": "3 étoiles", "value": 24 },
+        { "label": "2 étoiles", "value": 8 },
+        { "label": "1 étoile", "value": 4 }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "label": "Thème préféré",
+      "chartType": "bar",
+      "data": [
+        { "label": "Digitale", "value": 48 },
+        { "label": "Cybersécurité", "value": 42 },
+        { "label": "Assurance", "value": 38 },
+        { "label": "Réglementation", "value": 28 }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "label": "Formats souhaités",
+      "chartType": "bar",
+      "data": [
+        { "label": "Ateliers", "value": 112 },
+        { "label": "Tables rondes", "value": 89 },
+        { "label": "Démos live", "value": 76 },
+        { "label": "Networking", "value": 95 }
+      ]
+    }
+  ]
+}

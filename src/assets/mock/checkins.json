@@ -1,0 +1,12 @@
+[
+  { "id": "chk-01", "participantNom": "Diallo", "participantPrenom": "Aminata", "heure": "08:42:15", "badgeId": "BDG-1042", "lieu": "Entrée Principale" },
+  { "id": "chk-02", "participantNom": "Koné", "participantPrenom": "Ibrahim", "heure": "08:43:02", "badgeId": "BDG-1087", "lieu": "Entrée Principale" },
+  { "id": "chk-03", "participantNom": "Traoré", "participantPrenom": "Fatou", "heure": "08:44:18", "badgeId": "BDG-1156", "lieu": "Entrée Principale" },
+  { "id": "chk-04", "participantNom": "Bamba", "participantPrenom": "Moussa", "heure": "08:51:33", "badgeId": "BDG-1203", "lieu": "Entrée VIP" },
+  { "id": "chk-05", "participantNom": "Ouattara", "participantPrenom": "Aïcha", "heure": "09:02:07", "badgeId": "BDG-1310", "lieu": "Entrée Principale" },
+  { "id": "chk-06", "participantNom": "Coulibaly", "participantPrenom": "Jean", "heure": "09:15:44", "badgeId": "BDG-1422", "lieu": "Entrée Principale" },
+  { "id": "chk-07", "participantNom": "N'Guessan", "participantPrenom": "Élodie", "heure": "09:22:11", "badgeId": "BDG-1488", "lieu": "Entrée Principale" },
+  { "id": "chk-08", "participantNom": "Sanogo", "participantPrenom": "Youssouf", "heure": "09:28:55", "badgeId": "BDG-1520", "lieu": "Entrée Principale" },
+  { "id": "chk-09", "participantNom": "Kouassi", "participantPrenom": "Patrick", "heure": "09:35:20", "badgeId": "BDG-1601", "lieu": "Entrée VIP" },
+  { "id": "chk-10", "participantNom": "Aka", "participantPrenom": "Clarisse", "heure": "09:41:02", "badgeId": "BDG-1602", "lieu": "Entrée Principale" }
+]

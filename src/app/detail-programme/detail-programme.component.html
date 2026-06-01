@@ -1,0 +1,55 @@
+<a routerLink="/admin/programme" class="back-link">← Retour au planning</a>
+
+@if (session(); as s) {
+  <div class="page-header">
+    <h2>Modifier la session</h2>
+    <p>Mise à jour à la volée avec notification push SSE vers les terminaux participants.</p>
+  </div>
+
+  <section class="card">
+    <form class="form-grid" (ngSubmit)="saveAndNotify()">
+      <div class="form-group full-width">
+        <label>Titre</label>
+        <input [(ngModel)]="s.titre" name="titre" />
+      </div>
+      <div class="form-group">
+        <label>Intervenant</label>
+        <input [(ngModel)]="s.intervenant" name="intervenant" />
+      </div>
+      <div class="form-group">
+        <label>Salle</label>
+        <input [(ngModel)]="s.salle" name="salle" />
+      </div>
+      <div class="form-group">
+        <label>Début</label>
+        <input [(ngModel)]="s.debut" name="debut" type="time" />
+      </div>
+      <div class="form-group">
+        <label>Fin</label>
+        <input [(ngModel)]="s.fin" name="fin" type="time" />
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select [(ngModel)]="s.type" name="type">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-group full-width">
+        <label>Description</label>
+        <textarea [(ngModel)]="s.description" name="description" rows="3"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          Enregistrer & notifier (SSE)
+        </button>
+        @if (pushSent()) {
+          <span class="save-ok">Notification push simulée ✓</span>
+        }
+      </div>
+    </form>
+  </section>
+} @else {
+  <p class="not-found">Session introuvable.</p>
+}

@@ -1,0 +1,46 @@
+{
+  "id": 1,
+  "titre": "Enquête de satisfaction — Workshop Banque & Assurance 2026",
+  "description": "Vos retours nous aident à améliorer les prochaines éditions.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "STARS",
+      "label": "Comment évaluez-vous la qualité globale de l'événement ?",
+      "ordre": 0,
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "SINGLE",
+      "label": "Quel thème vous a le plus intéressé ?",
+      "ordre": 1,
+      "required": true,
+      "options": [
+        { "id": "o1", "label": "Transformation digitale" },
+        { "id": "o2", "label": "Cybersécurité" },
+        { "id": "o3", "label": "Assurance & innovation" },
+        { "id": "o4", "label": "Réglementation" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "MULTIPLE",
+      "label": "Quels formats souhaitez-vous retrouver l'an prochain ? (plusieurs choix)",
+      "ordre": 2,
+      "options": [
+        { "id": "o5", "label": "Ateliers pratiques" },
+        { "id": "o6", "label": "Tables rondes" },
+        { "id": "o7", "label": "Démonstrations live" },
+        { "id": "o8", "label": "Speed networking" }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "TEXT",
+      "label": "Commentaires libres et suggestions",
+      "ordre": 3,
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {"id":1,"jour":"10 Juin 2026","titre":"Ouverture — Transformation digitale bancaire","intervenant":"Dr. Mariam Sanogo","salle":"Auditorium Principal","debut":"09:00","fin":"09:45","type":"KEYNOTE","description":"Vision stratégique 2026-2030."},
+  {"id":2,"jour":"10 Juin 2026","titre":"L'IA dans l'événementiel","intervenant":"Jean Dupont","salle":"Salle Prestige","debut":"10:00","fin":"11:30","type":"CONFERENCE","description":"Cas d'usage et démonstrations live."},
+  {"id":3,"jour":"10 Juin 2026","titre":"Atelier Cybersécurité & PCI-DSS","intervenant":"Koffi Mensah","salle":"Salle A — Niveau 2","debut":"10:00","fin":"11:30","type":"ATELIER"},
+  {"id":4,"jour":"10 Juin 2026","titre":"Pause café & networking","intervenant":"—","salle":"Hall d'accueil","debut":"11:30","fin":"12:00","type":"PAUSE"},
+  {"id":5,"jour":"10 Juin 2026","titre":"Assurance paramétrique & IoT","intervenant":"Sophie Lambert","salle":"Salle B","debut":"14:00","fin":"15:15","type":"CONFERENCE"},
+  {"id":6,"jour":"11 Juin 2026","titre":"Réglementation BCEAO — nouveautés 2026","intervenant":"M. Ibrahim Koné","salle":"Auditorium Principal","debut":"09:30","fin":"10:45","type":"CONFERENCE"},
+  {"id":7,"jour":"11 Juin 2026","titre":"Table ronde — Inclusion financière","intervenant":"Panel multi-banques","salle":"Salle Prestige","debut":"11:00","fin":"12:30","type":"ATELIER"}
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "titre": "Enquête de satisfaction — Workshop Banque & Assurance 2026",
+    "description": "Vos retours nous aident à améliorer les prochaines éditions.",
+    "questions": [
+      {"id": "q1", "type": "STARS", "label": "Comment évaluez-vous la qualité globale de l'événement ?", "ordre": 0, "required": true},
+      {"id": "q2", "type": "SINGLE", "label": "Quel thème vous a le plus intéressé ?", "ordre": 1, "required": true, "options": [
+        {"id": "o1", "label": "Transformation digitale"},
+        {"id": "o2", "label": "Cybersécurité"},
+        {"id": "o3", "label": "Assurance & innovation"},
+        {"id": "o4", "label": "Réglementation"}
+      ]},
+      {"id": "q3", "type": "MULTIPLE", "label": "Quels formats souhaitez-vous retrouver l'an prochain ?", "ordre": 2, "options": [
+        {"id": "o5", "label": "Ateliers pratiques"},
+        {"id": "o6", "label": "Tables rondes"},
+        {"id": "o7", "label": "Démos live"},
+        {"id": "o8", "label": "Speed networking"}
+      ]},
+      {"id": "q4", "type": "TEXT", "label": "Commentaires libres", "ordre": 3, "required": false}
+    ]
+  },
+  {
+    "id": 2,
+    "titre": "Feedback atelier Cybersécurité",
+    "description": "Session PCI-DSS — 10 juin 2026",
+    "questions": [
+      {"id": "q1", "type": "STARS", "label": "Utilité de l'atelier", "ordre": 0, "required": true},
+      {"id": "q2", "type": "SINGLE", "label": "Niveau technique adapté ?", "ordre": 1, "options": [
+        {"id": "o1", "label": "Oui"},
+        {"id": "o2", "label": "Trop avancé"},
+        {"id": "o3", "label": "Trop basique"}
+      ]},
+      {"id": "q3", "type": "TEXT", "label": "Suggestions", "ordre": 2}
+    ]
+  }
+]

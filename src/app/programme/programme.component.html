@@ -1,0 +1,88 @@
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h2 class="text-lg font-semibold text-slate-800">Programme & Agenda</h2>
+    <p class="text-sm text-slate-500">CRUD sessions — modification à la volée + notification SSE</p>
+  </div>
+  <button type="button" (click)="openCreate()" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+    + Nouvelle session
+  </button>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  @for (day of sessionsByDay(); track day.jour) {
+    <div>
+      <h3 class="mb-3 text-sm font-semibold text-slate-700">{{ day.jour }}</h3>
+      <div class="space-y-3">
+        @for (s of day.items; track s.id) {
+          <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft transition hover:border-blue-100">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-mono text-blue-600">{{ s.debut }} – {{ s.fin }}</p>
+                <h4 class="mt-1 font-semibold text-slate-800">{{ s.titre }}</h4>
+                <p class="mt-2 text-sm text-slate-600">🎤 {{ s.intervenant }}</p>
+                <p class="text-sm text-slate-500">📍 {{ s.salle }}</p>
+                <span class="mt-2 inline-flex rounded-lg px-2 py-0.5 text-xs font-medium" [class]="typeBadge(s.type)">{{ typeLabel(s.type) }}</span>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" (click)="openEdit(s)" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Éditer</button>
+                <button type="button" (click)="deleteSession(s.id, $event)" class="rounded-xl border border-rose-200 px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50">Supprimer</button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+@if (panelOpen() && editing(); as s) {
+  <div class="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-sm" (click)="closePanel()"></div>
+  <aside class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-xl">
+    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+      <h3 class="font-semibold text-slate-800">{{ isCreateMode() ? 'Nouvelle session' : 'Modifier la session' }}</h3>
+      <button type="button" (click)="closePanel()" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100">✕</button>
+    </div>
+    <form class="flex-1 space-y-4 overflow-y-auto p-6" (ngSubmit)="saveAndNotify()">
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-500">Jour</label>
+        <input [(ngModel)]="s.jour" name="jour" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-500">Titre</label>
+        <input [(ngModel)]="s.titre" name="titre" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-500">Intervenant</label>
+        <input [(ngModel)]="s.intervenant" name="intervenant" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-500">Salle</label>
+        <input [(ngModel)]="s.salle" name="salle" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="mb-1 block text-xs font-medium text-slate-500">Début</label>
+          <input [(ngModel)]="s.debut" name="debut" type="time" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-medium text-slate-500">Fin</label>
+          <input [(ngModel)]="s.fin" name="fin" type="time" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-500">Type</label>
+        <select [(ngModel)]="s.type" name="type" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+      <button type="submit" class="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+        Enregistrer & notifier (SSE)
+      </button>
+      @if (pushSent()) {
+        <p class="text-center text-sm text-emerald-600">Notification envoyée</p>
+      }
+    </form>
+  </aside>
+}

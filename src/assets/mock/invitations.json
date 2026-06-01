@@ -1,0 +1,7 @@
+[
+  {"participantId":1,"email":"aminata.diallo@banqueatlantique.ci","nom":"Diallo","prenom":"Aminata","status":"CONFIRME","sentAt":"2026-06-03T10:00:00","confirmedAt":"2026-06-04T14:22:00","reminderJ7Sent":true,"reminderJ1Sent":true},
+  {"participantId":2,"email":"ibrahim.kone@nsia.ci","nom":"Koné","prenom":"Ibrahim","status":"CONFIRME","sentAt":"2026-06-03T10:00:00","confirmedAt":"2026-06-05T09:10:00","reminderJ7Sent":true,"reminderJ1Sent":false},
+  {"participantId":4,"email":"moussa.bamba@sibfinance.ci","nom":"Bamba","prenom":"Moussa","status":"ENVOYEE","sentAt":"2026-06-08T08:00:00","reminderJ7Sent":true,"reminderJ1Sent":true},
+  {"participantId":5,"email":"aicha.ouattara@bceao.int","nom":"Ouattara","prenom":"Aïcha","status":"EN_ATTENTE","reminderJ7Sent":false,"reminderJ1Sent":false},
+  {"participantId":11,"email":"christelle.yao@baci.ci","nom":"Yao","prenom":"Christelle","status":"EN_ATTENTE","reminderJ7Sent":false,"reminderJ1Sent":false}
+]

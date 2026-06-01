@@ -1,0 +1,117 @@
+<a routerLink="/admin/questionnaires" class="mb-4 inline-flex text-sm font-medium text-blue-600 hover:text-blue-700">← Liste des questionnaires</a>
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h2 class="text-lg font-semibold text-slate-800">Questionnaire Builder</h2>
+    <p class="text-sm text-slate-500">Enquête satisfaction — Workshop 10 Juin 2026</p>
+  </div>
+  <button type="button" (click)="save()" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+    Sauvegarder
+  </button>
+  @if (saved()) {
+    <span class="text-sm text-emerald-600">Enregistré</span>
+  }
+</div>
+
+@if (questionnaire(); as q) {
+  <div class="grid gap-4 lg:grid-cols-12">
+  <!-- Outils -->
+  <aside class="lg:col-span-2">
+    <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+      <h3 class="mb-3 text-xs font-semibold uppercase text-slate-500">Types de questions</h3>
+      <div class="space-y-2">
+        @for (t of types; track t) {
+          <button
+            type="button"
+            (click)="addQuestion(t)"
+            class="w-full rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-700 hover:border-blue-200 hover:bg-blue-50"
+          >
+            + {{ typeLabels[t] }}
+          </button>
+        }
+      </div>
+    </div>
+  </aside>
+
+  <!-- Construction -->
+  <div class="space-y-3 lg:col-span-6">
+    <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+      <input [(ngModel)]="q.titre" class="w-full border-0 text-lg font-semibold text-slate-800 focus:ring-0" />
+      <input [(ngModel)]="q.description" class="mt-1 w-full border-0 text-sm text-slate-500 focus:ring-0" />
+    </div>
+
+    @for (question of q.questions; track question.id; let i = $index) {
+      <article
+        draggable="true"
+        (click)="selectQuestion(question.id)"
+        (dragstart)="onDragStart(i)"
+        (dragover)="onDragOver($event)"
+        (drop)="onDrop(i)"
+        class="cursor-pointer rounded-2xl border p-4 shadow-soft transition"
+        [class]="selectedId() === question.id ? 'border-blue-300 bg-blue-50/30' : 'border-slate-100 bg-white hover:border-slate-200'"
+      >
+        <div class="mb-2 flex items-center gap-2 text-xs text-slate-500">
+          <span class="cursor-grab">⋮⋮</span>
+          <span class="rounded-lg bg-slate-100 px-2 py-0.5 font-medium">{{ typeLabels[question.type] }}</span>
+          @if (question.required) {
+            <span class="text-rose-500">*</span>
+          }
+        </div>
+        <p class="text-sm font-medium text-slate-800">{{ question.label }}</p>
+
+        @if (question.type === 'STARS') {
+          <p class="mt-2 text-amber-400">★ ★ ★ ★ ☆</p>
+        }
+        @if (question.type === 'TEXT') {
+          <div class="mt-2 h-16 rounded-xl border border-slate-200 bg-slate-50"></div>
+        }
+        @if (question.type === 'SINGLE' && question.options) {
+          <div class="mt-2 space-y-1">
+            @for (o of question.options; track o.id) {
+              <label class="flex items-center gap-2 text-sm text-slate-600"><input type="radio" disabled /> {{ o.label }}</label>
+            }
+          </div>
+        }
+        @if (question.type === 'MULTIPLE' && question.options) {
+          <div class="mt-2 space-y-1">
+            @for (o of question.options; track o.id) {
+              <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" disabled /> {{ o.label }}</label>
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
+
+  <!-- Propriétés -->
+  <aside class="lg:col-span-4">
+    @if (selectedQuestion(); as sel) {
+      <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
+        <h3 class="text-sm font-semibold text-slate-800">Propriétés de la question</h3>
+        <div class="mt-4 space-y-4">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-500">Texte de la question</label>
+            <textarea [(ngModel)]="sel.label" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" [(ngModel)]="sel.required" class="rounded border-slate-300 text-blue-600" />
+            Obligatoire
+          </label>
+          @if (sel.options) {
+            <div>
+              <label class="mb-2 block text-xs font-medium text-slate-500">Options de réponse</label>
+              @for (opt of sel.options; track opt.id) {
+                <input [(ngModel)]="opt.label" class="mb-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              }
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+        Sélectionnez une question
+      </div>
+    }
+  </aside>
+  </div>
+}

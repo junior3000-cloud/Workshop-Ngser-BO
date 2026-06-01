@@ -1,0 +1,9 @@
+[
+  { "heure": "08:00", "arrivees": 12 },
+  { "heure": "08:30", "arrivees": 45 },
+  { "heure": "09:00", "arrivees": 89 },
+  { "heure": "09:30", "arrivees": 124 },
+  { "heure": "10:00", "arrivees": 156 },
+  { "heure": "10:30", "arrivees": 198 },
+  { "heure": "11:00", "arrivees": 245 }
+]

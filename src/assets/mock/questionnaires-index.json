@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "titre": "Enquête de satisfaction — Workshop Banque & Assurance 2026",
+    "description": "Vos retours nous aident à améliorer les prochaines éditions.",
+    "questionCount": 4,
+    "actif": true,
+    "createdAt": "2026-05-28"
+  },
+  {
+    "id": 2,
+    "titre": "Feedback atelier Cybersécurité",
+    "description": "Évaluation de la session PCI-DSS du 10 juin.",
+    "questionCount": 3,
+    "actif": false,
+    "createdAt": "2026-05-30"
+  }
+]

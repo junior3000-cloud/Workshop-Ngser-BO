@@ -1,0 +1,27 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.save-ok {
+  color: var(--success);
+  font-size: 0.875rem;
+}
+
+.not-found {
+  color: var(--danger);
+}

@@ -1,0 +1,12 @@
+[
+  {"id":1,"utilisateur":"admin.ngser@workshop.ci","action":"IMPORT CSV","cible":"150 participants — fichier invités_v2.csv","dateHeure":"2026-06-10T09:12:00","ip":"192.168.1.10"},
+  {"id":2,"utilisateur":"superadmin@ngser.ci","action":"MODIFICATION","cible":"Session #2 — horaire 10:00-11:30","dateHeure":"2026-06-10T09:18:22","ip":"192.168.1.12"},
+  {"id":3,"utilisateur":"admin.ngser@workshop.ci","action":"EXPORT PDF","cible":"Rapport satisfaction — Jour 1","dateHeure":"2026-06-10T10:05:33","ip":"192.168.1.10"},
+  {"id":4,"utilisateur":"admin.ngser@workshop.ci","action":"MODIFICATION","cible":"Participant Fatou Traoré — statut Confirmé","dateHeure":"2026-06-10T08:44:22","ip":"192.168.1.10"},
+  {"id":5,"utilisateur":"marie.dubois@ngser.ci","action":"CRÉATION","cible":"Question q4 — Texte libre","dateHeure":"2026-06-09T16:40:00","ip":"10.0.0.8"},
+  {"id":6,"utilisateur":"superadmin@ngser.ci","action":"NOTIFICATION SSE","cible":"Push planning — Session IA événementiel","dateHeure":"2026-06-10T09:20:05","ip":"192.168.1.12"},
+  {"id":7,"utilisateur":"admin.ngser@workshop.ci","action":"RÉINITIALISATION","cible":"Badge BDG-1422 — Jean Coulibaly","dateHeure":"2026-06-10T11:02:18","ip":"192.168.1.10"},
+  {"id":8,"utilisateur":"admin.ngser@workshop.ci","action":"EXPORT EXCEL","cible":"Liste présence — 10 Juin 2026","dateHeure":"2026-06-10T11:30:00","ip":"192.168.1.10"},
+  {"id":9,"utilisateur":"marie.dubois@ngser.ci","action":"CONNEXION","cible":"Back-office admin","dateHeure":"2026-06-10T07:55:12","ip":"192.168.1.25"},
+  {"id":10,"utilisateur":"superadmin@ngser.ci","action":"MODIFICATION","cible":"Participant Moussa Bamba — email corrigé","dateHeure":"2026-06-09T14:22:00","ip":"10.0.0.8"}
+]

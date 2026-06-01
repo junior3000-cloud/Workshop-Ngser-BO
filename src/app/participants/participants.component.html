@@ -1,0 +1,99 @@
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h2 class="text-lg font-semibold text-slate-800">Liste des participants</h2>
+    <p class="text-sm text-slate-500">{{ filtered().length }} invité(s) — Workshop 10 Juin 2026</p>
+  </div>
+  <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700">
+    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+    Importer CSV
+    <input type="file" accept=".csv,.xlsx,.xls" class="hidden" (change)="onFileSelected($event)" />
+  </label>
+</div>
+
+@if (importMessage(); as msg) {
+  <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ msg }}</div>
+}
+
+<div class="mb-4 flex flex-wrap gap-3">
+  <input
+    type="search"
+    placeholder="Recherche instantanée…"
+    (input)="onSearch($event)"
+    class="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100"
+  />
+  <select
+    [value]="statusFilter()"
+    (change)="statusFilter.set($any($event.target).value)"
+    class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700"
+  >
+    <option value="ALL">Tous les statuts</option>
+    <option value="PRESENT">Confirmé</option>
+    <option value="INSCRIT">En attente</option>
+    <option value="ABSENT">Annulé</option>
+    <option value="PARTIEL">Partiel</option>
+  </select>
+  <select
+    [value]="sessionFilter()"
+    (change)="sessionFilter.set($any($event.target).value)"
+    class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700"
+  >
+    <option value="ALL">Toutes les sessions</option>
+    @for (s of programme(); track s.id) {
+      <option [value]="s.id">{{ s.titre }}</option>
+    }
+  </select>
+</div>
+
+@if (previewRows(); as rows) {
+  <section class="mb-4 rounded-2xl border border-blue-200 bg-blue-50/50 p-4">
+    <h3 class="text-sm font-semibold text-slate-800">Aperçu import — {{ previewFileName() }}</h3>
+    <p class="text-xs text-slate-500">{{ rows.length }} ligne(s) à importer</p>
+    <div class="mt-3 max-h-40 overflow-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-xs">
+        <thead class="bg-slate-50"><tr><th class="p-2 text-left">Nom</th><th class="p-2">Email</th><th class="p-2">Entreprise</th></tr></thead>
+        <tbody>
+          @for (r of rows; track $index) {
+            <tr class="border-t"><td class="p-2">{{ r.prenom }} {{ r.nom }}</td><td class="p-2">{{ r.email }}</td><td class="p-2">{{ r.entreprise }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-3 flex gap-2">
+      <button type="button" (click)="confirmImport()" class="rounded-xl bg-blue-600 px-4 py-2 text-sm text-white">Confirmer l'import</button>
+      <button type="button" (click)="cancelPreview()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm">Annuler</button>
+    </div>
+  </section>
+}
+
+<div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-soft">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-slate-100 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-5 py-3.5"><button type="button" class="hover:text-blue-600" (click)="toggleSort('nom')">Nom</button></th>
+          <th class="px-5 py-3.5">Email</th>
+          <th class="px-5 py-3.5"><button type="button" class="hover:text-blue-600" (click)="toggleSort('entreprise')">Entreprise</button></th>
+          <th class="px-5 py-3.5"><button type="button" class="hover:text-blue-600" (click)="toggleSort('status')">Statut</button></th>
+          <th class="px-5 py-3.5">Dernier scan</th>
+          <th class="px-5 py-3.5 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+        @for (p of filtered(); track p.id) {
+          <tr class="transition hover:bg-slate-50/50">
+            <td class="px-5 py-3.5 font-medium text-slate-800">{{ p.prenom }} {{ p.nom }}</td>
+            <td class="px-5 py-3.5 text-slate-600">{{ p.email }}</td>
+            <td class="px-5 py-3.5 text-slate-600">{{ p.entreprise }}</td>
+            <td class="px-5 py-3.5"><span [class]="statusClasses(p.status)">{{ statusLabel(p.status) }}</span></td>
+            <td class="px-5 py-3.5 text-slate-500">{{ p.dernierScan ?? '—' }}</td>
+            <td class="px-5 py-3.5 text-right">
+              <a [routerLink]="['/admin/participants', p.id]" class="inline-flex rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600" title="Voir la fiche">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h2 class="text-lg font-semibold text-slate-800">Analytics & Audit Logs</h2>
+    <p class="text-sm text-slate-500">Résultats satisfaction — 10 Juin 2026</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button type="button" (click)="exportPdf()" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">Export PDF</button>
+    <button type="button" (click)="exportExcel()" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Export Excel</button>
+    <button type="button" (click)="exportPresences()" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Export présences</button>
+  </div>
+</div>
+
+@if (exportMessage(); as msg) {
+  <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ msg }}</div>
+}
+
+@if (analytics(); as a) {
+  <div class="mb-8 grid gap-6 lg:grid-cols-2">
+    <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
+      <h3 class="text-sm font-semibold text-slate-800">Satisfaction globale (% étoiles)</h3>
+      <p class="mb-4 text-xs text-slate-500">{{ a.totalReponses }} réponses — {{ a.tauxCompletion | number:'1.1-1' }}% complétion</p>
+      <div class="flex flex-wrap items-center gap-8">
+        <div class="h-40 w-40 shrink-0 rounded-full shadow-inner" [style.background]="pieGradient()"></div>
+        <ul class="space-y-2 text-sm">
+          @for (seg of pieSegments(); track seg.label) {
+            <li class="flex items-center gap-2 text-slate-700">
+              <span class="h-2.5 w-2.5 rounded-full" [style.background]="seg.color"></span>
+              {{ seg.label }} — {{ seg.value }}
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+
+  @for (chart of barCharts(); track chart.questionId; let ci = $index) {
+    <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
+      <h3 class="text-sm font-semibold text-slate-800">{{ chart.label }}</h3>
+      <div class="mt-4 space-y-3">
+        @for (row of chart.data; track row.label) {
+          <div>
+            <div class="mb-1 flex justify-between text-xs text-slate-600">
+              <span>{{ row.label }}</span>
+              <span class="font-medium">{{ row.value }}</span>
+            </div>
+            <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-blue-400 transition-all" [style.width.%]="(row.value / maxBar(ci)) * 100"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+  </div>
+}
+
+<section class="rounded-2xl border border-slate-100 bg-white shadow-soft">
+  <div class="border-b border-slate-100 px-6 py-4">
+    <h3 class="text-sm font-semibold text-slate-800">Traçabilité — Audit logs</h3>
+    <p class="text-xs text-slate-500">Historique immuable des actions administration</p>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50/80 text-xs font-semibold uppercase text-slate-500">
+        <tr>
+          <th class="px-5 py-3">Date / Heure</th>
+          <th class="px-5 py-3">Utilisateur</th>
+          <th class="px-5 py-3">Action</th>
+          <th class="px-5 py-3">Cible</th>
+          <th class="px-5 py-3">IP</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+        @for (log of auditLogs(); track log.id) {
+          <tr class="hover:bg-slate-50/50">
+            <td class="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-slate-600">{{ log.dateHeure | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="px-5 py-3.5 text-slate-800">{{ log.utilisateur }}</td>
+            <td class="px-5 py-3.5"><span class="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">{{ log.action }}</span></td>
+            <td class="px-5 py-3.5 text-slate-600">{{ log.cible }}</td>
+            <td class="px-5 py-3.5 font-mono text-xs text-slate-500">{{ log.ip }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

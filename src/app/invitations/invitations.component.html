@@ -1,0 +1,93 @@
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h2 class="text-lg font-semibold text-slate-800">Invitations & confirmations</h2>
+    <p class="text-sm text-slate-500">GatewaySMS — emails, QR PDF, rappels J-7 / J-1</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button type="button" (click)="sendBatchAll()" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+      Envoi batch (tous en attente)
+    </button>
+    <button type="button" (click)="sendReminder('J7')" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+      Rappel J-7
+    </button>
+    <button type="button" (click)="sendReminder('J1')" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+      Rappel J-1
+    </button>
+  </div>
+</div>
+
+@if (message(); as msg) {
+  <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ msg }}</div>
+}
+
+<div class="mb-6 grid gap-4 sm:grid-cols-4">
+  <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+    <p class="text-xs text-slate-500">Total suivis</p>
+    <p class="text-2xl font-bold text-slate-800">{{ confirmationStats().total }}</p>
+  </div>
+  <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+    <p class="text-xs text-slate-500">Confirmés</p>
+    <p class="text-2xl font-bold text-emerald-600">{{ confirmationStats().confirme }}</p>
+  </div>
+  <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+    <p class="text-xs text-slate-500">Envoyées</p>
+    <p class="text-2xl font-bold text-blue-600">{{ confirmationStats().envoyee }}</p>
+  </div>
+  <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+    <p class="text-xs text-slate-500">En attente</p>
+    <p class="text-2xl font-bold text-slate-600">{{ confirmationStats().enAttente }}</p>
+  </div>
+</div>
+
+<div class="mb-4 flex flex-wrap gap-3">
+  <select [value]="filterStatus()" (change)="filterStatus.set($any($event.target).value)" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
+    <option value="ALL">Tous les statuts</option>
+    <option value="EN_ATTENTE">En attente</option>
+    <option value="ENVOYEE">Envoyée</option>
+    <option value="CONFIRME">Confirmé</option>
+    <option value="REFUSE">Refusé</option>
+  </select>
+  <button type="button" (click)="selectAllPending()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50">Sélectionner en attente</button>
+  <button type="button" (click)="sendSelected()" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+    Envoyer sélection ({{ selectedIds().size }})
+  </button>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-soft">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50/80 text-xs font-semibold uppercase text-slate-500">
+      <tr>
+        <th class="px-4 py-3"></th>
+        <th class="px-4 py-3">Participant</th>
+        <th class="px-4 py-3">Email</th>
+        <th class="px-4 py-3">Statut</th>
+        <th class="px-4 py-3">Envoyé le</th>
+        <th class="px-4 py-3">Rappels</th>
+        <th class="px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-50">
+      @for (inv of filtered(); track inv.participantId) {
+        <tr class="hover:bg-slate-50/50">
+          <td class="px-4 py-3">
+            <input type="checkbox" [checked]="selectedIds().has(inv.participantId)" (change)="toggleSelect(inv.participantId)" />
+          </td>
+          <td class="px-4 py-3 font-medium">{{ inv.prenom }} {{ inv.nom }}</td>
+          <td class="px-4 py-3 text-slate-600">{{ inv.email }}</td>
+          <td class="px-4 py-3"><span [class]="statusClass(inv.status)">{{ statusLabel(inv.status) }}</span></td>
+          <td class="px-4 py-3 text-xs text-slate-500">{{ inv.sentAt ? (inv.sentAt | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
+          <td class="px-4 py-3 text-xs">
+            @if (inv.reminderJ7Sent) { <span class="text-blue-600">J-7 ✓</span> }
+            @if (inv.reminderJ1Sent) { <span class="ml-1 text-violet-600">J-1 ✓</span> }
+          </td>
+          <td class="px-4 py-3 text-right space-x-1">
+            <button type="button" (click)="downloadPdf(inv.participantId)" class="rounded-lg px-2 py-1 text-xs text-blue-600 hover:bg-blue-50">PDF QR</button>
+            @if (inv.status !== 'CONFIRME') {
+              <button type="button" (click)="confirm(inv.participantId)" class="rounded-lg px-2 py-1 text-xs text-emerald-600 hover:bg-emerald-50">Confirmer</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
