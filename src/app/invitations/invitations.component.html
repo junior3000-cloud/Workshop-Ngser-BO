@@ -1,7 +1,7 @@
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
   <div>
     <h2 class="text-lg font-semibold text-slate-800">Invitations & confirmations</h2>
-    <p class="text-sm text-slate-500">GatewaySMS — emails, QR PDF, rappels J-7 / J-1</p>
+    <p class="text-sm text-slate-500">Email et QR PDF — envoi d’invitations par mail, rappels J-7 / J-1</p>
   </div>
   <div class="flex flex-wrap gap-2">
     <button type="button" (click)="sendBatchAll()" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
@@ -13,6 +13,24 @@
     <button type="button" (click)="sendReminder('J1')" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
       Rappel J-1
     </button>
+  </div>
+</div>
+
+<div class="mt-3 flex items-center justify-between">
+  <div class="flex items-center gap-2">
+    <button type="button" (click)="setPage(page() - 1)" [disabled]="page() <= 1" class="rounded-xl border px-3 py-2 text-sm">Préc</button>
+    <span class="text-sm">Page {{ page() }} / {{ pageCount() }}</span>
+    <button type="button" (click)="setPage(page() + 1)" [disabled]="page() >= pageCount()" class="rounded-xl border px-3 py-2 text-sm">Suiv</button>
+  </div>
+  <div class="flex items-center gap-2">
+    <label class="text-sm text-slate-600">Afficher</label>
+    <select (change)="setPageSize($any($event.target).value)" [value]="pageSize()" class="rounded-xl border px-3 py-2 text-sm">
+      <option value="5">5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+      <option value="50">50</option>
+    </select>
+    <span class="text-sm text-slate-500">éléments</span>
   </div>
 </div>
 
@@ -67,7 +85,7 @@
       </tr>
     </thead>
     <tbody class="divide-y divide-slate-50">
-      @for (inv of filtered(); track inv.participantId) {
+      @for (inv of paged(); track inv.participantId) {
         <tr class="hover:bg-slate-50/50">
           <td class="px-4 py-3">
             <input type="checkbox" [checked]="selectedIds().has(inv.participantId)" (change)="toggleSelect(inv.participantId)" />
@@ -82,9 +100,12 @@
           </td>
           <td class="px-4 py-3 text-right space-x-1">
             <button type="button" (click)="downloadPdf(inv.participantId)" class="rounded-lg px-2 py-1 text-xs text-blue-600 hover:bg-blue-50">PDF QR</button>
-            @if (inv.status !== 'CONFIRME') {
-              <button type="button" (click)="confirm(inv.participantId)" class="rounded-lg px-2 py-1 text-xs text-emerald-600 hover:bg-emerald-50">Confirmer</button>
-            }
+          @if (inv.status === 'EN_ATTENTE') {
+            <button type="button" (click)="sendByEmail(inv)" class="rounded-lg px-2 py-1 text-xs text-slate-700 hover:bg-slate-50">Envoyer mail</button>
+          }
+          @if (inv.status !== 'CONFIRME') {
+            <button type="button" (click)="confirm(inv.participantId)" class="rounded-lg px-2 py-1 text-xs text-emerald-600 hover:bg-emerald-50">Confirmer</button>
+          }
           </td>
         </tr>
       }

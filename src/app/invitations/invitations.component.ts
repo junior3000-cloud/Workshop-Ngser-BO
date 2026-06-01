@@ -21,6 +21,18 @@ export class InvitationsComponent implements OnInit {
   selectedIds = signal<Set<number>>(new Set());
   message = signal<string | null>(null);
 
+  // Pagination
+  page = signal(1);
+  pageSize = signal(10);
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
+  readonly paged = computed(() => {
+    const list = this.filtered();
+    const size = this.pageSize();
+    const p = Math.min(Math.max(1, this.page()), Math.max(1, Math.ceil(list.length / size)));
+    const start = (p - 1) * size;
+    return list.slice(start, start + size);
+  });
+
   readonly filtered = computed(() => {
     const st = this.filterStatus();
     let list = [...this.invitations()];
@@ -31,6 +43,16 @@ export class InvitationsComponent implements OnInit {
   ngOnInit(): void {
     this.data.loadParticipants().subscribe();
     this.data.loadInvitations().subscribe();
+  }
+
+  setPage(p: number): void {
+    const pc = this.pageCount();
+    this.page.set(Math.min(Math.max(1, p), pc));
+  }
+
+  setPageSize(size: number): void {
+    this.pageSize.set(size);
+    this.page.set(1);
   }
 
   toggleSelect(id: number): void {
@@ -52,7 +74,7 @@ export class InvitationsComponent implements OnInit {
   sendSelected(): void {
     const ids = [...this.selectedIds()];
     const n = this.data.sendInvitations(ids);
-    this.message.set(`${n} invitation(s) envoyée(s) via GatewaySMS (mock) avec QR PDF.`);
+    this.message.set(`${n} invitation(s) envoyée(s) par email avec QR PDF.`);
     this.selectedIds.set(new Set());
   }
 
@@ -61,7 +83,20 @@ export class InvitationsComponent implements OnInit {
       .filter((i) => i.status === 'EN_ATTENTE')
       .map((i) => i.participantId);
     const n = this.data.sendInvitations(ids);
-    this.message.set(`Envoi batch : ${n} invitation(s).`);
+    this.message.set(`Envoi par email : ${n} invitation(s).`);
+  }
+
+  sendByEmail(inv: { participantId: number; email: string; prenom: string; nom: string; status: InvitationStatus }): void {
+    const subject = encodeURIComponent('Invitation Workshop 10 Juin 2026');
+    const body = encodeURIComponent(`Bonjour ${inv.prenom} ${inv.nom},\n\nVous êtes invité(e) à participer au workshop du 10 juin 2026.\nMerci de confirmer votre présence et de compléter le questionnaire en ligne.\n\nCordialement,\nL'équipe Workshop`);
+    window.open(`mailto:${inv.email}?subject=${subject}&body=${body}`);
+
+    const n = this.data.sendInvitations([inv.participantId]);
+    if (n > 0) {
+      this.message.set(`Email lancé vers ${inv.email} et statut mis à jour.`);
+    } else {
+      this.message.set(`Le statut de ${inv.email} ne peut pas être modifié.`);
+    }
   }
 
   sendReminder(type: 'J7' | 'J1'): void {

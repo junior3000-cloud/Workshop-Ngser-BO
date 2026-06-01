@@ -16,6 +16,17 @@ export class ParticipantsComponent implements OnInit {
   private data = inject(WorkshopDataService);
 
   readonly participants = this.data.participants;
+  // Pagination
+  page = signal(1);
+  pageSize = signal(10);
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
+  readonly paged = computed(() => {
+    const list = this.filtered();
+    const size = this.pageSize();
+    const p = Math.min(Math.max(1, this.page()), Math.max(1, Math.ceil(list.length / size)));
+    const start = (p - 1) * size;
+    return list.slice(start, start + size);
+  });
   readonly programme = this.data.programme;
   searchQuery = signal('');
   statusFilter = signal<string>('ALL');
@@ -59,6 +70,16 @@ export class ParticipantsComponent implements OnInit {
   ngOnInit(): void {
     this.data.loadParticipants().subscribe();
     this.data.loadProgramme().subscribe();
+  }
+
+  setPage(p: number): void {
+    const pc = this.pageCount();
+    this.page.set(Math.min(Math.max(1, p), pc));
+  }
+
+  setPageSize(size: number): void {
+    this.pageSize.set(size);
+    this.page.set(1);
   }
 
   onSearch(event: Event): void {

@@ -44,7 +44,7 @@
   </select>
 </div>
 
-@if (previewRows(); as rows) {
+  @if (previewRows(); as rows) {
   <section class="mb-4 rounded-2xl border border-blue-200 bg-blue-50/50 p-4">
     <h3 class="text-sm font-semibold text-slate-800">Aperçu import — {{ previewFileName() }}</h3>
     <p class="text-xs text-slate-500">{{ rows.length }} ligne(s) à importer</p>
@@ -79,7 +79,7 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-50">
-        @for (p of filtered(); track p.id) {
+        @for (p of paged(); track p.id) {
           <tr class="transition hover:bg-slate-50/50">
             <td class="px-5 py-3.5 font-medium text-slate-800">{{ p.prenom }} {{ p.nom }}</td>
             <td class="px-5 py-3.5 text-slate-600">{{ p.email }}</td>
@@ -95,5 +95,23 @@
         }
       </tbody>
     </table>
+  </div>
+</div>
+
+<div class="mt-3 flex items-center justify-between">
+  <div class="flex items-center gap-2">
+    <button type="button" (click)="setPage(page() - 1)" [disabled]="page() <= 1" class="rounded-xl border px-3 py-2 text-sm">Préc</button>
+    <span class="text-sm">Page {{ page() }} / {{ pageCount() }}</span>
+    <button type="button" (click)="setPage(page() + 1)" [disabled]="page() >= pageCount()" class="rounded-xl border px-3 py-2 text-sm">Suiv</button>
+  </div>
+  <div class="flex items-center gap-2">
+    <label class="text-sm text-slate-600">Afficher</label>
+    <select (change)="setPageSize($any($event.target).value)" [value]="pageSize()" class="rounded-xl border px-3 py-2 text-sm">
+      <option value="5">5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+      <option value="50">50</option>
+    </select>
+    <span class="text-sm text-slate-500">éléments</span>
   </div>
 </div>

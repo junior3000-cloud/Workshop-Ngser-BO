@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { WorkshopDataService } from '../core/services/workshop-data.service';
 
@@ -14,6 +14,17 @@ export class QuestionnairesListComponent implements OnInit {
 
   readonly summaries = this.data.questionnaireSummaries;
   message = signal<string | null>(null);
+  // Pagination
+  page = signal(1);
+  pageSize = signal(10);
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.summaries().length / this.pageSize())));
+  readonly paged = computed(() => {
+    const list = this.summaries();
+    const size = this.pageSize();
+    const p = Math.min(Math.max(1, this.page()), Math.max(1, Math.ceil(list.length / size)));
+    const start = (p - 1) * size;
+    return list.slice(start, start + size);
+  });
 
   ngOnInit(): void {
     this.data.loadQuestionnaires().subscribe();
@@ -24,7 +35,18 @@ export class QuestionnairesListComponent implements OnInit {
       titre: 'Nouveau questionnaire',
       description: 'Description de l\'enquête',
     });
-    this.router.navigate(['/admin/questionnaires', q.id, 'edit']);
+    this.message.set('Questionnaire créé — ouverture de l\'éditeur...');
+    this.router.navigate(['/admin/questionnaires', q.id, 'edit'], { queryParams: { new: 'true' } });
+  }
+
+  setPage(p: number): void {
+    const pc = this.pageCount();
+    this.page.set(Math.min(Math.max(1, p), pc));
+  }
+
+  setPageSize(size: number): void {
+    this.pageSize.set(size);
+    this.page.set(1);
   }
 
   delete(id: number): void {

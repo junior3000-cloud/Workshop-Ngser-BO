@@ -1,37 +1,12 @@
 [
-  {
-    "id": 1,
-    "titre": "Enquête de satisfaction — Workshop Banque & Assurance 2026",
-    "description": "Vos retours nous aident à améliorer les prochaines éditions.",
-    "questions": [
-      {"id": "q1", "type": "STARS", "label": "Comment évaluez-vous la qualité globale de l'événement ?", "ordre": 0, "required": true},
-      {"id": "q2", "type": "SINGLE", "label": "Quel thème vous a le plus intéressé ?", "ordre": 1, "required": true, "options": [
-        {"id": "o1", "label": "Transformation digitale"},
-        {"id": "o2", "label": "Cybersécurité"},
-        {"id": "o3", "label": "Assurance & innovation"},
-        {"id": "o4", "label": "Réglementation"}
-      ]},
-      {"id": "q3", "type": "MULTIPLE", "label": "Quels formats souhaitez-vous retrouver l'an prochain ?", "ordre": 2, "options": [
-        {"id": "o5", "label": "Ateliers pratiques"},
-        {"id": "o6", "label": "Tables rondes"},
-        {"id": "o7", "label": "Démos live"},
-        {"id": "o8", "label": "Speed networking"}
-      ]},
-      {"id": "q4", "type": "TEXT", "label": "Commentaires libres", "ordre": 3, "required": false}
-    ]
-  },
-  {
-    "id": 2,
-    "titre": "Feedback atelier Cybersécurité",
-    "description": "Session PCI-DSS — 10 juin 2026",
-    "questions": [
-      {"id": "q1", "type": "STARS", "label": "Utilité de l'atelier", "ordre": 0, "required": true},
-      {"id": "q2", "type": "SINGLE", "label": "Niveau technique adapté ?", "ordre": 1, "options": [
-        {"id": "o1", "label": "Oui"},
-        {"id": "o2", "label": "Trop avancé"},
-        {"id": "o3", "label": "Trop basique"}
-      ]},
-      {"id": "q3", "type": "TEXT", "label": "Suggestions", "ordre": 2}
-    ]
-  }
+  {"id": 1,"titre": "Enquête de satisfaction — Workshop Banque & Assurance 2026","description": "Vos retours nous aident à améliorer les prochaines éditions.","questions": [{"id": "q1","type": "STARS","label": "Comment évaluez-vous la qualité globale de l'événement ?","ordre": 0,"required": true},{"id": "q2","type": "SINGLE","label": "Quel thème vous a le plus intéressé ?","ordre": 1,"required": true,"options": [{"id": "o1","label": "Transformation digitale"},{"id": "o2","label": "Cybersécurité"},{"id": "o3","label": "Assurance & innovation"},{"id": "o4","label": "Réglementation"}]},{"id": "q3","type": "MULTIPLE","label": "Quels formats souhaitez-vous retrouver l'an prochain ?","ordre": 2,"options": [{"id": "o5","label": "Ateliers pratiques"},{"id": "o6","label": "Tables rondes"},{"id": "o7","label": "Démos live"},{"id": "o8","label": "Speed networking"}]},{"id": "q4","type": "TEXT","label": "Commentaires libres","ordre": 3,"required": false}]},
+  {"id": 2,"titre": "Feedback atelier Cybersécurité","description": "Session PCI-DSS — 10 juin 2026","questions": [{"id": "q1","type": "STARS","label": "Utilité de l'atelier","ordre": 0,"required": true},{"id": "q2","type": "SINGLE","label": "Niveau technique adapté ?","ordre": 1,"options": [{"id": "o1","label": "Oui"},{"id": "o2","label": "Trop avancé"},{"id": "o3","label": "Trop basique"}]},{"id": "q3","type": "TEXT","label": "Suggestions","ordre": 2}]},
+  {"id": 3,"titre": "Sondage Innovation & FinTech","description": "Vos opinions sur les tendances technologiques","questions": [{"id": "q1","type": "STARS","label": "L'événement vous a-t-il intéressé ?","ordre": 0,"required": true},{"id": "q2","type": "MULTIPLE","label": "Sujets vous intéressent ?","ordre": 1,"options": [{"id": "o1","label": "Blockchain"},{"id": "o2","label": "Intelligence Artificielle"},{"id": "o3","label": "Paiements numériques"},{"id": "o4","label": "API ouvertes"}]}]},
+  {"id": 4,"titre": "Évaluation des intervenants","description": "Comment trouvez-vous nos conférenciers ?","questions": [{"id": "q1","type": "SINGLE","label": "Qualité de la présentation","ordre": 0,"options": [{"id": "o1","label": "Excellente"},{"id": "o2","label": "Bonne"},{"id": "o3","label": "Moyenne"}]},{"id": "q2","type": "STARS","label": "Pertinence du contenu","ordre": 1}]},
+  {"id": 5,"titre": "Sondage Environnement & RSE","description": "Vos attentes en matière de développement durable","questions": [{"id": "q1","type": "SINGLE","label": "Engagez-vous votre entreprise ?","ordre": 0,"options": [{"id": "o1","label": "Oui, fortement"},{"id": "o2","label": "Oui, partiellement"},{"id": "o3","label": "Non"}]},{"id": "q2","type": "MULTIPLE","label": "Domaines prioritaires ?","ordre": 1,"options": [{"id": "o1","label": "Réduction carbone"},{"id": "o2","label": "Diversité"},{"id": "o3","label": "Gouvernance"}]}]},
+  {"id": 6,"titre": "Questionnaire Réseautage","description": "Évaluation des sessions networking","questions": [{"id": "q1","type": "STARS","label": "Qualité des rencontres","ordre": 0,"required": true},{"id": "q2","type": "SINGLE","label": "Contacts utiles établis ?","ordre": 1,"options": [{"id": "o1","label": "Oui, plusieurs"},{"id": "o2","label": "Oui, un ou deux"},{"id": "o3","label": "Non"}]}]},
+  {"id": 7,"titre": "Sondage Formations & Compétences","description": "Vos besoins en montée en compétences","questions": [{"id": "q1","type": "MULTIPLE","label": "Domaines prioritaires ?","ordre": 0,"options": [{"id": "o1","label": "Transformation digitale"},{"id": "o2","label": "Leadership"},{"id": "o3","label": "Data & Analytics"},{"id": "o4","label": "Cloud"}]},{"id": "q2","type": "SINGLE","label": "Format préféré ?","ordre": 1,"options": [{"id": "o1","label": "Présentiel"},{"id": "o2","label": "En ligne"},{"id": "o3","label": "Hybride"}]}]},
+  {"id": 8,"titre": "Évaluation du lieu et logistique","description": "Votre avis sur l'organisation physique","questions": [{"id": "q1","type": "SINGLE","label": "Qualité de la venue","ordre": 0,"options": [{"id": "o1","label": "Excellente"},{"id": "o2","label": "Bonne"},{"id": "o3","label": "À améliorer"}]},{"id": "q2","type": "STARS","label": "Qualité de la restauration","ordre": 1}]},
+  {"id": 9,"titre": "Sondage Communication & Marketing","description": "Comment avez-vous connu l'événement ?","questions": [{"id": "q1","type": "SINGLE","label": "Canal de communication principal ?","ordre": 0,"options": [{"id": "o1","label": "Email"},{"id": "o2","label": "Réseaux sociaux"},{"id": "o3","label": "Bouche à oreille"},{"id": "o4","label": "Site web"}]},{"id": "q2","type": "MULTIPLE","label": "Types de contenu préférés ?","ordre": 1,"options": [{"id": "o1","label": "Articles"},{"id": "o2","label": "Vidéos"},{"id": "o3","label": "Infographies"},{"id": "o4","label": "Webinaires"}]}]},
+  {"id": 10,"titre": "Enquête Partenariats Futurs","description": "Intéressé par un partenariat stratégique ?","questions": [{"id": "q1","type": "SINGLE","label": "Partenaire l'année prochaine ?","ordre": 0,"options": [{"id": "o1","label": "Oui, certainement"},{"id": "o2","label": "Peut-être"},{"id": "o3","label": "Non"}]},{"id": "q2","type": "MULTIPLE","label": "Formes de partenariat ?","ordre": 1,"options": [{"id": "o1","label": "Sponsor"},{"id": "o2","label": "Conférencier"},{"id": "o3","label": "Exposant"}]}]}
 ]
