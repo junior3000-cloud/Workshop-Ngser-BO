@@ -1,14 +1,12 @@
-export interface LoginResponse {
-    token: string;
-    type: string;
-    expiresIn: number;
-    user: UserProfile;
-  }
+import { ApiUserResponse } from '../core/api/api.types';
 
-  export interface UserProfile {
-    id: number;
-    nom: string;
-    prenom: string;
-    email: string;
-    roles: string[]; // Exemple : ['ADMIN', 'SUPER_ADMIN']
-  }
+/** Réponse login Spring Boot (corps = profil utilisateur ; JWT en cookies HttpOnly). */
+export type LoginResponse = ApiUserResponse;
+
+export interface UserProfile {
+  id: string;
+  nom: string;
+  prenom: string;
+  email: string;
+  roles: string[];
+}

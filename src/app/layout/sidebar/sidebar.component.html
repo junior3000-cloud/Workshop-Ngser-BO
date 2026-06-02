@@ -1,35 +1,38 @@
-<aside class="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white shadow-soft">
-  <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-6">
-    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-lg">🏦</div>
-    <div>
-      <p class="text-sm font-semibold text-slate-800">NGSER Workshop</p>
-      <p class="text-xs text-slate-500">10–11 Juin 2026</p>
+<aside class="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-[#1e1d1e] text-stone-300">
+  <div class="border-b border-white/5 px-6 py-8">
+    <div class="inline-block border border-white/20 px-3 py-2">
+      <p class="text-xs font-medium uppercase tracking-[0.2em] text-white">Workshop</p>
     </div>
+    <p class="mt-3 text-[10px] font-medium uppercase tracking-wider text-stone-500">NGSER · Banque &amp; Assurance</p>
   </div>
 
-  <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+  <nav class="flex-1 space-y-0.5 overflow-y-auto px-4 py-6">
     @for (item of navItems; track item.path) {
       <a
         [routerLink]="item.path"
-        routerLinkActive="bg-blue-50 text-blue-600"
-        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+        routerLinkActive="text-white"
+        [routerLinkActiveOptions]="{ exact: item.path === '/admin/dashboard' }"
+        class="flex items-center gap-3 px-3 py-3 text-xs font-medium uppercase tracking-wider text-stone-400 transition hover:text-stone-200"
       >
-        <span class="text-base opacity-80">{{ item.icon }}</span>
+        <span class="text-sm opacity-80">{{ item.icon }}</span>
         {{ item.label }}
       </a>
     }
   </nav>
 
-  <div class="border-t border-slate-100 p-4">
+  <div class="border-t border-white/5 px-4 py-6">
     @if (user(); as u) {
-      <p class="truncate text-sm font-medium text-slate-800">{{ u.prenom }} {{ u.nom }}</p>
-      <p class="mt-0.5 text-xs text-slate-500">{{ u.roles.join(' · ') }}</p>
+      <p class="truncate text-xs font-medium uppercase tracking-wider text-stone-300">{{ u.prenom }} {{ u.nom }}</p>
+      <p class="mt-1 truncate text-[10px] uppercase tracking-wider text-stone-500">{{ u.roles.join(' · ') }}</p>
     }
     <button
       type="button"
       (click)="logout()"
-      class="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+      class="mt-4 flex w-full items-center gap-2 px-3 py-2 text-xs font-medium uppercase tracking-wider text-stone-400 transition hover:text-white"
     >
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+      </svg>
       Déconnexion
     </button>
   </div>

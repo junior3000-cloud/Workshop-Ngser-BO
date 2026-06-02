@@ -1,4 +1,5 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, of, catchError, map } from 'rxjs';
 import {
@@ -16,10 +17,28 @@ import {
 } from '../models/workshop.models';
 import { downloadCsv, downloadHtmlAsPrintable } from '../utils/export.util';
 import { environment } from '../../../environments/environment';
+import { WorkshopApiService } from '../api/workshop-api.service';
+import {
+  buildAnalyticsFromApi,
+  buildDashboardStats,
+  mapAuditLog,
+  mapInvitationFromParticipant,
+  mapInvitationStatusToApi,
+  mapParticipant,
+  mapQuestionnaire,
+  mapQuestionnaireSummary,
+  mapSession,
+  sessionToApiRequest,
+} from '../api/api.mappers';
+import { ApiParticipantResponse } from '../api/api.types';
+import { AuthService } from '../../moduleadmin/auth/_service/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class WorkshopDataService {
   private http = inject(HttpClient);
+  private api = inject(WorkshopApiService);
+  private auth = inject(AuthService);
+  private platformId = inject(PLATFORM_ID);
   private readonly mockBase = '/assets/mock';
 
   readonly stats = signal<DashboardStats | null>(null);
@@ -43,8 +62,25 @@ export class WorkshopDataService {
     };
   });
 
+  private useApi(): boolean {
+    return (
+      !environment.useMockFallback &&
+      !this.auth.isDemoSession() &&
+      isPlatformBrowser(this.platformId)
+    );
+  }
+
   loadDashboard(): Observable<DashboardStats> {
-    return this.loadMock<DashboardStats>('dashboard-stats.json', (s) => this.stats.set(s));
+    if (!this.useApi()) {
+      return this.loadMock<DashboardStats>('dashboard-stats.json', (s) => this.stats.set(s));
+    }
+    return this.loadParticipants().pipe(
+      map((list) => {
+        const stats = buildDashboardStats(list);
+        this.stats.set(stats);
+        return stats;
+      })
+    );
   }
 
   loadInitialCheckIns(): Observable<CheckInEvent[]> {
@@ -56,203 +92,330 @@ export class WorkshopDataService {
   }
 
   loadParticipants(): Observable<Participant[]> {
-    return this.loadMock<Participant[]>('participants.json', (list) => {
-      const enriched = list.map((p) => ({
-        ...p,
-        sessionIds: p.sessionIds ?? this.inferSessionIds(p),
-      }));
-      this.participants.set(enriched);
-      this.syncInvitationsFromParticipants();
-    });
+    if (!this.useApi()) {
+      return this.loadMock<Participant[]>('participants.json', (list) => {
+        this.participants.set(list);
+        this.syncInvitationsFromParticipants();
+        this.refreshStatsFromParticipants();
+      });
+    }
+    return this.api.listParticipants(0, 500).pipe(
+      map((page) => page.content.map(mapParticipant)),
+      tap((list) => {
+        this.participants.set(list);
+        this.invitations.set(list.map((p) => this.invitationForParticipant(p)));
+        this.refreshStatsFromParticipants();
+      }),
+      catchError(() =>
+        this.loadMock<Participant[]>('participants.json', (list) => {
+          this.participants.set(list);
+          this.syncInvitationsFromParticipants();
+        })
+      )
+    );
   }
 
   loadInvitations(): Observable<InvitationRecord[]> {
-    return this.loadMock<InvitationRecord[]>('invitations.json', (rows) => {
-      this.invitations.set(rows);
-    });
+    if (!this.useApi()) {
+      return this.loadMock<InvitationRecord[]>('invitations.json', (rows) => this.invitations.set(rows));
+    }
+    return this.loadParticipants().pipe(map(() => this.invitations()));
   }
 
-  private syncInvitationsFromParticipants(): void {
-    const existing = new Map(this.invitations().map((i) => [i.participantId, i]));
-    const merged: InvitationRecord[] = this.participants().map((p) => {
-      const found = existing.get(p.id);
-      if (found) return found;
-      return {
-        participantId: p.id,
-        email: p.email,
-        nom: p.nom,
-        prenom: p.prenom,
-        status: 'EN_ATTENTE' as InvitationStatus,
-        reminderJ7Sent: false,
-        reminderJ1Sent: false,
-      };
-    });
-    this.invitations.set(merged);
-  }
-
-  private inferSessionIds(p: Participant): number[] {
-    const ids: number[] = [];
-    const hist = p.presenceHistory.map((h) => h.libelle ?? '').join(' ');
-    if (hist.includes('Cybersécurité') || hist.includes('Session A')) ids.push(3);
-    if (hist.includes('IA') || hist.includes('événementiel')) ids.push(2);
-    if (p.status === 'PRESENT' || p.status === 'PARTIEL') ids.push(1);
-    return [...new Set(ids)];
-  }
-
-  getParticipantById(id: number): Participant | undefined {
+  getParticipantById(id: string): Participant | undefined {
     return this.participants().find((p) => p.id === id);
   }
 
   updateParticipant(participant: Participant): void {
-    this.participants.update((list) =>
-      list.map((p) => (p.id === participant.id ? { ...participant } : p))
-    );
-    this.appendAuditLog({
-      utilisateur: 'admin.ngser@workshop.ci',
-      action: 'MODIFICATION',
-      cible: `Participant #${participant.id}`,
+    if (!this.useApi()) {
+      this.participants.update((list) =>
+        list.map((p) => (p.id === participant.id ? { ...participant } : p))
+      );
+      return;
+    }
+    const inv = this.invitations().find((i) => i.participantId === participant.id);
+    const body = {
+      firstname: participant.prenom,
+      lastname: participant.nom,
+      email: participant.email,
+      company: participant.entreprise,
+      phone: undefined,
+      invitationStatus: inv
+        ? mapInvitationStatusToApi(inv.status)
+        : ('PENDING' as const),
+    };
+    this.api.updateParticipant(participant.id, body).subscribe({
+      next: (dto) => {
+        const mapped = mapParticipant(dto);
+        this.participants.update((list) =>
+          list.map((p) => (p.id === mapped.id ? { ...mapped, sessionIds: participant.sessionIds } : p))
+        );
+      },
     });
   }
 
   importParticipantsFromRows(
     rows: Omit<Participant, 'id' | 'presenceHistory' | 'questionnairesRepondus'>[]
   ): number {
-    const maxId = Math.max(0, ...this.participants().map((p) => p.id));
-    const imported: Participant[] = rows.map((row, i) => ({
-      ...row,
-      id: maxId + i + 1,
-      presenceHistory: [],
-      questionnairesRepondus: [],
-      sessionIds: row.sessionIds ?? [],
-      status: row.status ?? 'INSCRIT',
-    }));
-    this.participants.update((list) => [...list, ...imported]);
-    this.syncInvitationsFromParticipants();
-    this.appendAuditLog({
-      utilisateur: 'admin.ngser@workshop.ci',
-      action: 'IMPORT CSV',
-      cible: `${imported.length} participant(s)`,
-    });
-    return imported.length;
+    if (!this.useApi()) {
+      const maxId = this.participants().length;
+      const imported: Participant[] = rows.map((row, i) => ({
+        ...row,
+        id: `local-${maxId + i + 1}`,
+        presenceHistory: [],
+        questionnairesRepondus: [],
+        sessionIds: row.sessionIds ?? [],
+        status: row.status ?? 'INSCRIT',
+      }));
+      this.participants.update((list) => [...list, ...imported]);
+      this.syncInvitationsFromParticipants();
+      return imported.length;
+    }
+    let count = 0;
+    for (const row of rows) {
+      this.api
+        .createParticipant({
+          firstname: row.prenom,
+          lastname: row.nom,
+          email: row.email,
+          company: row.entreprise,
+          invitationStatus: 'PENDING',
+        })
+        .subscribe({
+          next: (dto) => {
+            count++;
+            this.participants.update((list) => [...list, mapParticipant(dto)]);
+            this.syncInvitationsFromParticipants();
+          },
+        });
+    }
+    return rows.length;
+  }
+
+  importParticipantsFromFile(file: File): Observable<number> {
+    if (!this.useApi()) {
+      return of(0);
+    }
+    return this.api.importParticipants(file).pipe(
+      tap((list) => {
+        const mapped = list.map(mapParticipant);
+        this.participants.update((existing) => [...existing, ...mapped]);
+        this.syncInvitationsFromParticipants();
+        this.refreshStatsFromParticipants();
+      }),
+      map((list) => list.length)
+    );
   }
 
   loadProgramme(): Observable<ProgrammeSession[]> {
-    return this.loadMock<ProgrammeSession[]>('programme.json', (s) => this.programme.set(s));
+    if (!this.useApi()) {
+      return this.loadMock<ProgrammeSession[]>('programme.json', (s) => this.programme.set(s));
+    }
+    return this.api.listSessions().pipe(
+      map((list) => list.map(mapSession).sort((a, b) => a.debut.localeCompare(b.debut))),
+      tap((sessions) => this.programme.set(sessions)),
+      catchError(() => this.loadMock<ProgrammeSession[]>('programme.json', (s) => this.programme.set(s)))
+    );
   }
 
-  getSessionById(id: number): ProgrammeSession | undefined {
+  getSessionById(id: string): ProgrammeSession | undefined {
     return this.programme().find((s) => s.id === id);
   }
 
   createSession(session: Omit<ProgrammeSession, 'id'>): ProgrammeSession {
-    const id = Math.max(0, ...this.programme().map((s) => s.id)) + 1;
-    const created: ProgrammeSession = { ...session, id };
-    this.programme.update((list) => [...list, created].sort((a, b) => a.debut.localeCompare(b.debut)));
-    this.appendAuditLog({ action: 'CREATION', cible: `Session #${id} — ${session.titre}` });
-    return created;
+    if (!this.useApi()) {
+      const id = `local-s-${Date.now()}`;
+      const created: ProgrammeSession = { ...session, id };
+      this.programme.update((list) => [...list, created].sort((a, b) => a.debut.localeCompare(b.debut)));
+      return created;
+    }
+    const placeholder: ProgrammeSession = { ...session, id: 'pending' };
+    this.api.createSession(sessionToApiRequest(session)).subscribe({
+      next: (dto) => {
+        const mapped = mapSession(dto);
+        this.programme.update((list) => [...list, mapped].sort((a, b) => a.debut.localeCompare(b.debut)));
+      },
+    });
+    return placeholder;
   }
 
   updateSession(session: ProgrammeSession): void {
-    this.programme.update((list) => list.map((s) => (s.id === session.id ? { ...session } : s)));
-    this.appendAuditLog({ action: 'MISE_A_JOUR', cible: `Session #${session.id}` });
+    if (!this.useApi()) {
+      this.programme.update((list) => list.map((s) => (s.id === session.id ? { ...session } : s)));
+      return;
+    }
+    if (!session.id || session.id.startsWith('local-')) {
+      this.createSession(session);
+      return;
+    }
+    this.api.updateSession(session.id, sessionToApiRequest(session)).subscribe({
+      next: (dto) => {
+        const mapped = mapSession(dto);
+        this.programme.update((list) => list.map((s) => (s.id === mapped.id ? mapped : s)));
+      },
+    });
   }
 
-  deleteSession(id: number): void {
-    const s = this.getSessionById(id);
-    this.programme.update((list) => list.filter((x) => x.id !== id));
-    this.appendAuditLog({ action: 'SUPPRESSION', cible: s ? `Session #${id} — ${s.titre}` : `Session #${id}` });
+  deleteSession(id: string): void {
+    if (!this.useApi()) {
+      this.programme.update((list) => list.filter((x) => x.id !== id));
+      return;
+    }
+    this.api.deleteSession(id).subscribe({
+      next: () => this.programme.update((list) => list.filter((x) => x.id !== id)),
+    });
   }
 
   loadQuestionnaires(): Observable<Questionnaire[]> {
-    return this.http.get<Questionnaire[]>(`${this.mockBase}/questionnaires-full.json`).pipe(
+    if (!this.useApi()) {
+      return this.http.get<Questionnaire[]>(`${this.mockBase}/questionnaires-full.json`).pipe(
+        catchError(() =>
+          this.http
+            .get<Questionnaire>(`${this.mockBase}/questionnaire.json`)
+            .pipe(map((q) => [q]))
+        ),
+        tap((list) => this.applyQuestionnaires(list))
+      );
+    }
+    return this.api.listQuestionnaires().pipe(
+      map((list) => list.map(mapQuestionnaire)),
+      tap((list) => this.applyQuestionnaires(list)),
       catchError(() =>
-        this.http.get<Questionnaire>(`${this.mockBase}/questionnaire.json`).pipe(map((q) => [q]))
-      ),
-      tap((list) => {
-        this.questionnaires.set(list);
-        this.refreshSummaries();
-        const first = list[0];
-        if (first && !this.questionnaireSummaries().some((s) => s.actif)) {
-          this.setQuestionnaireActif(first.id);
-        }
-      })
+        this.http.get<Questionnaire[]>(`${this.mockBase}/questionnaires-full.json`).pipe(
+          tap((list) => this.applyQuestionnaires(list))
+        )
+      )
     );
   }
 
-  getQuestionnaireById(id: number): Questionnaire | undefined {
+  getQuestionnaireById(id: string): Questionnaire | undefined {
     return this.questionnaires().find((q) => q.id === id);
   }
 
   createQuestionnaire(data: Pick<Questionnaire, 'titre' | 'description'>): Questionnaire {
-    const id = Math.max(0, ...this.questionnaires().map((q) => q.id)) + 1;
-    const q: Questionnaire = { id, ...data, questions: [] };
-    this.questionnaires.update((list) => [...list, q]);
-    this.refreshSummaries();
-    this.appendAuditLog({ action: 'CREATION', cible: `Questionnaire #${id}` });
-    return q;
+    if (!this.useApi()) {
+      const id = `local-q-${Date.now()}`;
+      const q: Questionnaire = { id, titre: data.titre, description: data.description, questions: [] };
+      this.questionnaires.update((list) => [...list, q]);
+      this.refreshSummaries();
+      return q;
+    }
+    const placeholder: Questionnaire = {
+      id: 'pending',
+      titre: data.titre,
+      description: data.description,
+      questions: [],
+    };
+    this.api.createQuestionnaire({ title: data.titre, published: false }).subscribe({
+      next: (dto) => {
+        const mapped = mapQuestionnaire(dto);
+        this.questionnaires.update((list) => [...list, mapped]);
+        this.refreshSummaries();
+      },
+    });
+    return placeholder;
   }
 
   saveQuestionnaire(questionnaire: Questionnaire): void {
-    this.questionnaires.update((list) =>
-      list.map((q) => (q.id === questionnaire.id ? { ...questionnaire } : q))
-    );
-    this.refreshSummaries();
-    this.appendAuditLog({ action: 'SAUVEGARDE', cible: `Questionnaire #${questionnaire.id}` });
+    if (!this.useApi()) {
+      this.questionnaires.update((list) =>
+        list.map((q) => (q.id === questionnaire.id ? { ...questionnaire } : q))
+      );
+      this.refreshSummaries();
+      return;
+    }
+    const published = questionnaire.description?.toLowerCase().includes('publi');
+    this.api
+      .updateQuestionnaire(questionnaire.id, {
+        title: questionnaire.titre,
+        published: !!published,
+      })
+      .subscribe({
+        next: (dto) => {
+          const mapped = mapQuestionnaire(dto);
+          this.questionnaires.update((list) =>
+            list.map((q) =>
+              q.id === questionnaire.id
+                ? { ...mapped, questions: questionnaire.questions }
+                : q
+            )
+          );
+          this.refreshSummaries();
+        },
+      });
   }
 
-  deleteQuestionnaire(id: number): void {
-    this.questionnaires.update((list) => list.filter((q) => q.id !== id));
-    this.refreshSummaries();
-    this.appendAuditLog({ action: 'SUPPRESSION', cible: `Questionnaire #${id}` });
+  deleteQuestionnaire(id: string): void {
+    if (!this.useApi()) {
+      this.questionnaires.update((list) => list.filter((q) => q.id !== id));
+      this.refreshSummaries();
+      return;
+    }
+    this.api.deleteQuestionnaire(id).subscribe({
+      next: () => {
+        this.questionnaires.update((list) => list.filter((q) => q.id !== id));
+        this.refreshSummaries();
+      },
+    });
   }
 
-  setQuestionnaireActif(id: number): void {
+  setQuestionnaireActif(id: string): void {
     this.questionnaireSummaries.update((list) =>
       list.map((s) => ({ ...s, actif: s.id === id }))
-    );
-    this.appendAuditLog({ action: 'ACTIVATION', cible: `Questionnaire #${id}` });
-  }
-
-  private refreshSummaries(): void {
-    this.questionnaireSummaries.set(
-      this.questionnaires().map((q) => {
-        const prev = this.questionnaireSummaries().find((s) => s.id === q.id);
-        return {
-          id: q.id,
-          titre: q.titre,
-          description: q.description,
-          questionCount: q.questions.length,
-          actif: prev?.actif ?? false,
-          createdAt: prev?.createdAt ?? new Date().toISOString().slice(0, 10),
-        };
-      })
     );
   }
 
   loadAnalytics(): Observable<AnalyticsPayload> {
-    return this.loadMock<AnalyticsPayload>('analytics.json', (a) => this.analytics.set(a));
+    if (!this.useApi()) {
+      return this.loadMock<AnalyticsPayload>('analytics.json', (a) => this.analytics.set(a));
+    }
+    const questionnaires = this.questionnaires();
+    const firstId = questionnaires[0]?.id;
+    if (!firstId) {
+      return this.loadMock<AnalyticsPayload>('analytics.json', (a) => this.analytics.set(a));
+    }
+    return this.api.questionnaireAnalytics(firstId).pipe(
+      map((stats) => buildAnalyticsFromApi(stats, questionnaires)),
+      tap((a) => this.analytics.set(a)),
+      catchError(() => this.loadMock<AnalyticsPayload>('analytics.json', (a) => this.analytics.set(a)))
+    );
   }
 
   loadAuditLogs(): Observable<AuditLog[]> {
-    return this.loadMock<AuditLog[]>('audit-logs.json', (logs) => this.auditLogs.set(logs));
+    if (!this.useApi()) {
+      return this.loadMock<AuditLog[]>('audit-logs.json', (logs) => this.auditLogs.set(logs));
+    }
+    return this.api.listAuditLogs().pipe(
+      map((page) => page.content.map(mapAuditLog)),
+      tap((logs) => this.auditLogs.set(logs)),
+      catchError(() => this.loadMock<AuditLog[]>('audit-logs.json', (logs) => this.auditLogs.set(logs)))
+    );
   }
 
-  sendInvitations(participantIds: number[]): number {
-    const now = new Date().toISOString();
+  sendInvitations(participantIds: string[]): number {
+    if (!this.useApi()) {
+      let count = 0;
+      const now = new Date().toISOString();
+      this.invitations.update((list) =>
+        list.map((inv) => {
+          if (!participantIds.includes(inv.participantId)) return inv;
+          if (inv.status !== 'EN_ATTENTE') return inv;
+          count++;
+          return { ...inv, status: 'ENVOYEE' as InvitationStatus, sentAt: now };
+        })
+      );
+      return count;
+    }
     let count = 0;
-    this.invitations.update((list) =>
-      list.map((inv) => {
-        if (!participantIds.includes(inv.participantId)) return inv;
-        if (inv.status !== 'EN_ATTENTE') return inv;
-        count++;
-        return { ...inv, status: 'ENVOYEE' as InvitationStatus, sentAt: now };
-      })
-    );
-    this.appendAuditLog({
-      action: 'ENVOI EMAIL',
-      cible: `GatewaySMS — ${count} invitation(s) + QR PDF`,
-    });
-    return count;
+    for (const id of participantIds) {
+      this.api.updateInvitationStatus(id, 'SENT').subscribe({
+        next: (dto) => {
+          count++;
+          this.patchParticipantInvitation(dto);
+        },
+      });
+    }
+    return participantIds.length;
   }
 
   sendReminders(type: 'J7' | 'J1'): number {
@@ -271,32 +434,50 @@ export class WorkshopDataService {
         return inv;
       })
     );
-    this.appendAuditLog({ action: `RAPPEL ${type}`, cible: `${count} email(s) GatewaySMS` });
     return count;
   }
 
-  markInvitationConfirmed(participantId: number): void {
-    this.invitations.update((list) =>
-      list.map((inv) =>
-        inv.participantId === participantId
-          ? { ...inv, status: 'CONFIRME' as InvitationStatus, confirmedAt: new Date().toISOString() }
-          : inv
-      )
-    );
+  markInvitationConfirmed(participantId: string): void {
+    if (!this.useApi()) {
+      this.invitations.update((list) =>
+        list.map((inv) =>
+          inv.participantId === participantId
+            ? {
+                ...inv,
+                status: 'CONFIRME' as InvitationStatus,
+                confirmedAt: new Date().toISOString(),
+              }
+            : inv
+        )
+      );
+      return;
+    }
+    this.api.updateInvitationStatus(participantId, 'CONFIRMED').subscribe({
+      next: (dto) => this.patchParticipantInvitation(dto),
+    });
   }
 
-  generateQrPdfForParticipant(participantId: number): void {
+  generateQrPdfForParticipant(participantId: string): void {
     const p = this.getParticipantById(participantId);
     if (!p) return;
-    const body = `<p><strong>${p.prenom} ${p.nom}</strong> — ${p.entreprise}</p>
+    if (!this.useApi()) {
+      const body = `<p><strong>${p.prenom} ${p.nom}</strong> — ${p.entreprise}</p>
 <p>Badge: ${p.badgeId}</p><p>QR HMAC-SHA256 (mock atelier)</p>
 <div style="width:120px;height:120px;border:2px dashed #94a3b8;margin:1rem 0"></div>`;
-    downloadHtmlAsPrintable(
-      `invitation-${p.badgeId}.html`,
-      `Invitation Workshop — ${p.prenom} ${p.nom}`,
-      body
-    );
-    this.appendAuditLog({ action: 'GENERATION PDF', cible: `QR invitation — ${p.badgeId}` });
+      downloadHtmlAsPrintable(
+        `invitation-${p.badgeId}.html`,
+        `Invitation Workshop — ${p.prenom} ${p.nom}`,
+        body
+      );
+      return;
+    }
+    this.api.generateQr(participantId).subscribe({
+      next: (dto) => {
+        if (dto.qrCodePdfUrl && isPlatformBrowser(this.platformId)) {
+          window.open(dto.qrCodePdfUrl, '_blank');
+        }
+      },
+    });
   }
 
   pushCheckIn(event: CheckInEvent): void {
@@ -322,8 +503,11 @@ export class WorkshopDataService {
       p.dernierScan ?? '—',
       p.badgeId,
     ]);
-    downloadCsv('presences-10-juin-2026.csv', ['Prénom', 'Nom', 'Email', 'Entreprise', 'Statut', 'Dernier scan', 'Badge'], rows);
-    this.recordExport('EXCEL');
+    downloadCsv(
+      'presences-workshop.csv',
+      ['Prénom', 'Nom', 'Email', 'Entreprise', 'Statut', 'Dernier scan', 'Badge'],
+      rows
+    );
   }
 
   exportSatisfactionExcel(): void {
@@ -335,8 +519,7 @@ export class WorkshopDataService {
         rows.push([chart.label, d.label, String(d.value)]);
       }
     }
-    downloadCsv('satisfaction-workshop-2026.csv', ['Question', 'Réponse', 'Valeur'], rows);
-    this.recordExport('EXCEL');
+    downloadCsv('satisfaction-workshop.csv', ['Question', 'Réponse', 'Valeur'], rows);
   }
 
   exportSatisfactionPdf(): void {
@@ -350,40 +533,92 @@ export class WorkshopDataService {
       }
       tables += '</table>';
     }
-    downloadHtmlAsPrintable('rapport-satisfaction-workshop.html', 'Rapport satisfaction — 10 Juin 2026', tables);
-    this.recordExport('PDF');
+    downloadHtmlAsPrintable('rapport-satisfaction-workshop.html', 'Rapport satisfaction', tables);
   }
 
-  recordExport(format: 'PDF' | 'EXCEL'): void {
-    this.appendAuditLog({
-      utilisateur: 'admin.ngser@workshop.ci',
-      action: 'EXPORT',
-      cible: `Rapport — format ${format}`,
+  private applyQuestionnaires(list: Questionnaire[]): void {
+    this.questionnaires.set(list);
+    this.refreshSummaries();
+    const first = list[0];
+    if (first && !this.questionnaireSummaries().some((s) => s.actif)) {
+      this.setQuestionnaireActif(first.id);
+    }
+  }
+
+  private refreshSummaries(): void {
+    this.questionnaireSummaries.set(
+      this.questionnaires().map((q) => {
+        const prev = this.questionnaireSummaries().find((s) => s.id === q.id);
+        return mapQuestionnaireSummary(
+          {
+            id: q.id,
+            title: q.titre,
+            published: q.description?.toLowerCase().includes('publi') ?? false,
+            createdById: '',
+            createdAt: prev?.createdAt ?? new Date().toISOString(),
+            questions: q.questions.map((qq, i) => ({
+              id: qq.id,
+              label: qq.label,
+              type: 'TEXT' as const,
+              options: qq.options?.map((o) => o.label) ?? [],
+              sortOrder: qq.ordre ?? i,
+            })),
+          },
+          prev?.actif ?? false
+        );
+      })
+    );
+  }
+
+  private invitationForParticipant(p: Participant): InvitationRecord {
+    const inv = this.invitations().find((i) => i.participantId === p.id);
+    if (inv) return inv;
+    return {
+      participantId: p.id,
+      email: p.email,
+      nom: p.nom,
+      prenom: p.prenom,
+      status: 'EN_ATTENTE',
+      reminderJ7Sent: false,
+      reminderJ1Sent: false,
+    };
+  }
+
+  private patchParticipantInvitation(dto: ApiParticipantResponse): void {
+    const mapped = mapParticipant(dto);
+    this.participants.update((list) => list.map((p) => (p.id === mapped.id ? mapped : p)));
+    this.invitations.update((list) => {
+      const inv = mapInvitationFromParticipant(dto);
+      const exists = list.some((i) => i.participantId === inv.participantId);
+      return exists
+        ? list.map((i) => (i.participantId === inv.participantId ? inv : i))
+        : [...list, inv];
     });
   }
 
-  private appendAuditLog(partial: Omit<AuditLog, 'id' | 'dateHeure' | 'ip' | 'utilisateur'> & { utilisateur?: string }): void {
-    const nextId = Math.max(0, ...this.auditLogs().map((l) => l.id)) + 1;
-    const entry: AuditLog = {
-      id: nextId,
-      dateHeure: new Date().toISOString(),
-      ip: '192.168.1.10',
-      utilisateur: partial.utilisateur ?? 'admin.ngser@workshop.ci',
-      action: partial.action,
-      cible: partial.cible,
-    };
-    this.auditLogs.update((logs) => [entry, ...logs]);
+  private syncInvitationsFromParticipants(): void {
+    const existing = new Map(this.invitations().map((i) => [i.participantId, i]));
+    const merged: InvitationRecord[] = this.participants().map((p) => {
+      const found = existing.get(p.id);
+      if (found) return found;
+      return {
+        participantId: p.id,
+        email: p.email,
+        nom: p.nom,
+        prenom: p.prenom,
+        status: 'EN_ATTENTE' as InvitationStatus,
+        reminderJ7Sent: false,
+        reminderJ1Sent: false,
+      };
+    });
+    this.invitations.set(merged);
+  }
+
+  private refreshStatsFromParticipants(): void {
+    this.stats.set(buildDashboardStats(this.participants()));
   }
 
   private loadMock<T>(file: string, apply: (data: T) => void): Observable<T> {
     return this.http.get<T>(`${this.mockBase}/${file}`).pipe(tap(apply));
-  }
-
-  /** Appel API Spring Boot (si disponible) — sinon no-op. */
-  persistToApi(path: string, body: unknown): Observable<unknown> {
-    if (environment.useMockFallback) {
-      return of(body);
-    }
-    return this.http.post(`${environment.apiUrl}${path}`, body).pipe(catchError(() => of(body)));
   }
 }

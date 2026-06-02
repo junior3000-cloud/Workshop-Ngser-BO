@@ -1,55 +1,55 @@
-<a routerLink="/admin/programme" class="back-link">← Retour au planning</a>
+<a routerLink="/admin/programme" class="mb-8 inline-flex text-xs font-medium uppercase tracking-wider text-zinc-500 hover:text-zinc-800">← Retour au planning</a>
 
 @if (session(); as s) {
-  <div class="page-header">
-    <h2>Modifier la session</h2>
-    <p>Mise à jour à la volée avec notification push SSE vers les terminaux participants.</p>
+  <div class="mb-8">
+    <h2 class="page-heading">Modifier la session</h2>
+    <p class="mt-1 text-xs text-zinc-400">Mise à jour à la volée avec notification push SSE vers les terminaux participants.</p>
   </div>
 
-  <section class="card">
-    <form class="form-grid" (ngSubmit)="saveAndNotify()">
-      <div class="form-group full-width">
-        <label>Titre</label>
-        <input [(ngModel)]="s.titre" name="titre" />
+  <section class="card-widget">
+    <form class="grid gap-5 sm:grid-cols-2" (ngSubmit)="saveAndNotify()">
+      <div class="sm:col-span-2">
+        <label class="section-heading mb-2 block">Titre</label>
+        <input [(ngModel)]="s.titre" name="titre" class="input-minimal w-full" />
       </div>
-      <div class="form-group">
-        <label>Intervenant</label>
-        <input [(ngModel)]="s.intervenant" name="intervenant" />
+      <div>
+        <label class="section-heading mb-2 block">Intervenant</label>
+        <input [(ngModel)]="s.intervenant" name="intervenant" class="input-minimal w-full" />
       </div>
-      <div class="form-group">
-        <label>Salle</label>
-        <input [(ngModel)]="s.salle" name="salle" />
+      <div>
+        <label class="section-heading mb-2 block">Salle</label>
+        <input [(ngModel)]="s.salle" name="salle" class="input-minimal w-full" />
       </div>
-      <div class="form-group">
-        <label>Début</label>
-        <input [(ngModel)]="s.debut" name="debut" type="time" />
+      <div>
+        <label class="section-heading mb-2 block">Début</label>
+        <input [(ngModel)]="s.debut" name="debut" type="time" class="input-minimal w-full" />
       </div>
-      <div class="form-group">
-        <label>Fin</label>
-        <input [(ngModel)]="s.fin" name="fin" type="time" />
+      <div>
+        <label class="section-heading mb-2 block">Fin</label>
+        <input [(ngModel)]="s.fin" name="fin" type="time" class="input-minimal w-full" />
       </div>
-      <div class="form-group">
-        <label>Type</label>
-        <select [(ngModel)]="s.type" name="type">
+      <div>
+        <label class="section-heading mb-2 block">Type</label>
+        <select [(ngModel)]="s.type" name="type" class="input-minimal w-full">
           @for (t of types; track t) {
             <option [value]="t">{{ t }}</option>
           }
         </select>
       </div>
-      <div class="form-group full-width">
-        <label>Description</label>
-        <textarea [(ngModel)]="s.description" name="description" rows="3"></textarea>
+      <div class="sm:col-span-2">
+        <label class="section-heading mb-2 block">Description</label>
+        <textarea [(ngModel)]="s.description" name="description" rows="3" class="input-minimal w-full"></textarea>
       </div>
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">
+      <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
+        <button type="submit" class="btn-primary">
           Enregistrer & notifier (SSE)
         </button>
         @if (pushSent()) {
-          <span class="save-ok">Notification push simulée ✓</span>
+          <span class="text-xs uppercase tracking-wider text-teal-600">Notification push simulée ✓</span>
         }
       </div>
     </form>
   </section>
 } @else {
-  <p class="not-found">Session introuvable.</p>
+  <p class="text-sm text-zinc-600">Session introuvable.</p>
 }

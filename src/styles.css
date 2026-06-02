@@ -4,6 +4,36 @@
 
 @layer base {
   body {
-    @apply font-sans bg-slate-50 text-slate-800 antialiased;
+    @apply bg-[#f4f4f4] font-sans text-zinc-800 antialiased;
+  }
+}
+
+@layer components {
+  .card-widget {
+    @apply border border-zinc-200/60 bg-white p-6 shadow-sm;
+  }
+
+  .section-heading {
+    @apply text-xs font-medium uppercase tracking-wider text-zinc-500;
+  }
+
+  .page-heading {
+    @apply text-sm font-medium uppercase tracking-wider text-zinc-700;
+  }
+
+  .table-head {
+    @apply text-xs font-medium uppercase tracking-wider text-zinc-400;
+  }
+
+  .input-minimal {
+    @apply border border-zinc-200/60 bg-white px-4 py-2.5 text-sm text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-300 focus:outline-none focus:ring-1 focus:ring-zinc-200;
+  }
+
+  .btn-primary {
+    @apply bg-zinc-800 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition hover:bg-zinc-900;
+  }
+
+  .btn-secondary {
+    @apply border border-zinc-200/60 bg-white px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-zinc-600 transition hover:bg-zinc-50;
   }
 }

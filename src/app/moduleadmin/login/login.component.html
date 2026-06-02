@@ -1,32 +1,34 @@
-<div class="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-emerald-50/20 p-4">
-  <div class="w-full max-w-md rounded-2xl border border-slate-100 bg-white p-8 shadow-soft">
-    <div class="mb-8 text-center">
-      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl">🏦</div>
-      <h1 class="text-xl font-semibold text-slate-800">NGSER Workshop</h1>
-      <p class="mt-1 text-sm text-slate-500">Back-office Banque & Assurance</p>
+<div class="flex min-h-screen items-center justify-center bg-[#f4f4f4] p-6">
+  <div class="w-full max-w-md border border-zinc-200/60 bg-white p-10 shadow-sm">
+    <div class="mb-10 text-center">
+      <div class="mx-auto mb-5 inline-block border border-zinc-200/60 px-4 py-3">
+        <span class="text-xs font-medium uppercase tracking-[0.2em] text-zinc-800">NGSER</span>
+      </div>
+      <h1 class="text-sm font-medium uppercase tracking-wider text-zinc-700">Workshop Back-office</h1>
+      <p class="mt-2 text-xs text-zinc-400">Banque & Assurance</p>
     </div>
 
-    <form (ngSubmit)="onSubmit()" class="space-y-4">
+    <form (ngSubmit)="onSubmit()" class="space-y-5">
       <div>
-        <label class="mb-1 block text-xs font-medium text-slate-500">Email</label>
-        <input type="email" [(ngModel)]="email" name="email" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+        <label class="section-heading mb-2 block">Email</label>
+        <input type="email" [(ngModel)]="email" name="email" required class="input-minimal w-full" />
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-slate-500">Mot de passe</label>
-        <input type="password" [(ngModel)]="password" name="password" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+        <label class="section-heading mb-2 block">Mot de passe</label>
+        <input type="password" [(ngModel)]="password" name="password" required class="input-minimal w-full" />
       </div>
       @if (error(); as err) {
-        <p class="text-sm text-rose-600">{{ err }}</p>
+        <p class="text-sm text-zinc-600">{{ err }}</p>
       }
-      <button type="submit" [disabled]="loading()" class="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
+      <button type="submit" [disabled]="loading()" class="btn-primary w-full disabled:opacity-50">
         {{ loading() ? 'Connexion…' : 'Se connecter' }}
       </button>
     </form>
 
-    <div class="my-6 border-t border-slate-100"></div>
-    <button type="button" (click)="loginDemo()" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
+    <div class="my-8 border-t border-zinc-100"></div>
+    <button type="button" (click)="loginDemo()" class="btn-secondary w-full">
       Mode démo ADMIN (sans API)
     </button>
-    <p class="mt-4 text-center text-xs text-slate-400">AuthGuard · JWT · AuthInterceptor</p>
+    <p class="mt-5 text-center text-[10px] uppercase tracking-wider text-zinc-400">AuthGuard · JWT · AuthInterceptor</p>
   </div>
 </div>

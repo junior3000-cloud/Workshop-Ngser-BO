@@ -18,7 +18,7 @@ export class InvitationsComponent implements OnInit {
   readonly participants = this.data.participants;
 
   filterStatus = signal<string>('ALL');
-  selectedIds = signal<Set<number>>(new Set());
+  selectedIds = signal<Set<string>>(new Set());
   message = signal<string | null>(null);
 
   // Pagination
@@ -55,7 +55,7 @@ export class InvitationsComponent implements OnInit {
     this.page.set(1);
   }
 
-  toggleSelect(id: number): void {
+  toggleSelect(id: string): void {
     this.selectedIds.update((set) => {
       const next = new Set(set);
       if (next.has(id)) next.delete(id);
@@ -86,7 +86,7 @@ export class InvitationsComponent implements OnInit {
     this.message.set(`Envoi par email : ${n} invitation(s).`);
   }
 
-  sendByEmail(inv: { participantId: number; email: string; prenom: string; nom: string; status: InvitationStatus }): void {
+  sendByEmail(inv: { participantId: string; email: string; prenom: string; nom: string; status: InvitationStatus }): void {
     const subject = encodeURIComponent('Invitation Workshop 10 Juin 2026');
     const body = encodeURIComponent(`Bonjour ${inv.prenom} ${inv.nom},\n\nVous êtes invité(e) à participer au workshop du 10 juin 2026.\nMerci de confirmer votre présence et de compléter le questionnaire en ligne.\n\nCordialement,\nL'équipe Workshop`);
     window.open(`mailto:${inv.email}?subject=${subject}&body=${body}`);
@@ -104,11 +104,11 @@ export class InvitationsComponent implements OnInit {
     this.message.set(`Rappel ${type} : ${n} email(s) envoyé(s).`);
   }
 
-  downloadPdf(participantId: number): void {
+  downloadPdf(participantId: string): void {
     this.data.generateQrPdfForParticipant(participantId);
   }
 
-  confirm(participantId: number): void {
+  confirm(participantId: string): void {
     this.data.markInvitationConfirmed(participantId);
     this.message.set('Confirmation enregistrée.');
   }
@@ -125,11 +125,11 @@ export class InvitationsComponent implements OnInit {
 
   statusClass(s: InvitationStatus): string {
     const m: Record<InvitationStatus, string> = {
-      EN_ATTENTE: 'bg-slate-100 text-slate-600',
-      ENVOYEE: 'bg-blue-50 text-blue-700',
-      CONFIRME: 'bg-emerald-50 text-emerald-700',
-      REFUSE: 'bg-rose-50 text-rose-700',
+      EN_ATTENTE: 'text-zinc-400',
+      ENVOYEE: 'text-zinc-600',
+      CONFIRME: 'text-teal-700',
+      REFUSE: 'text-zinc-400',
     };
-    return `inline-flex rounded-lg px-2 py-0.5 text-xs font-medium ${m[s]}`;
+    return `inline-flex text-[10px] font-medium uppercase tracking-wider ${m[s]}`;
   }
 }

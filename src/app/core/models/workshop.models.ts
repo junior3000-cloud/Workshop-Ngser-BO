@@ -8,7 +8,7 @@ export interface PresenceRecord {
 }
 
 export interface Participant {
-  id: number;
+  id: string;
   nom: string;
   prenom: string;
   email: string;
@@ -17,7 +17,7 @@ export interface Participant {
   status: ParticipantStatus;
   dateInscription: string;
   dernierScan?: string;
-  sessionIds?: number[];
+  sessionIds?: string[];
   presenceHistory: PresenceRecord[];
   questionnairesRepondus?: string[];
 }
@@ -25,7 +25,7 @@ export interface Participant {
 export type InvitationStatus = 'EN_ATTENTE' | 'ENVOYEE' | 'CONFIRME' | 'REFUSE';
 
 export interface InvitationRecord {
-  participantId: number;
+  participantId: string;
   email: string;
   nom: string;
   prenom: string;
@@ -37,7 +37,7 @@ export interface InvitationRecord {
 }
 
 export interface QuestionnaireSummary {
-  id: number;
+  id: string;
   titre: string;
   description: string;
   questionCount: number;
@@ -69,7 +69,7 @@ export interface CheckInEvent {
 export type SessionType = 'CONFERENCE' | 'ATELIER' | 'PAUSE' | 'KEYNOTE';
 
 export interface ProgrammeSession {
-  id: number;
+  id: string;
   titre: string;
   intervenant: string;
   salle: string;
@@ -97,7 +97,7 @@ export interface QuestionnaireQuestion {
 }
 
 export interface Questionnaire {
-  id: number;
+  id: string;
   titre: string;
   description: string;
   questions: QuestionnaireQuestion[];

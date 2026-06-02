@@ -19,7 +19,7 @@ export class AnalyticsComponent implements OnInit {
     const chart = this.analytics()?.satisfactionCharts.find((c) => c.chartType === 'stars');
     if (!chart?.data.length) return [];
     const total = chart.data.reduce((s, d) => s + d.value, 0);
-    const colors = ['#34d399', '#60a5fa', '#a78bfa', '#fbbf24', '#f87171'];
+    const colors = ['#14b8a6', '#d8b4fe', '#14b8a6', '#d8b4fe', '#14b8a6'];
     let offset = 0;
     return chart.data.map((d, i) => {
       const pct = (d.value / total) * 100;
@@ -67,8 +67,17 @@ export class AnalyticsComponent implements OnInit {
 
   pieGradient(): string {
     const segs = this.pieSegments();
-    if (!segs.length) return 'conic-gradient(#e2e8f0 0% 100%)';
-    const parts = segs.map((s) => `${s.color} ${s.offset}% ${s.offset + s.pct}%`);
+    if (!segs.length) return 'conic-gradient(#e4e4e7 0% 100%)';
+    const gap = 1.2;
+    const parts: string[] = [];
+    segs.forEach((s, i) => {
+      const start = s.offset + (i === 0 ? 0 : gap / 2);
+      const end = s.offset + s.pct - gap / 2;
+      parts.push(`${s.color} ${start}% ${end}%`);
+      if (i < segs.length - 1) {
+        parts.push(`#ffffff ${end}% ${end + gap}%`);
+      }
+    });
     return `conic-gradient(${parts.join(', ')})`;
   }
 }

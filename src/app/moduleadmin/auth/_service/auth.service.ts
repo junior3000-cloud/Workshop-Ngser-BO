@@ -1,122 +1,136 @@
 import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap, catchError, of } from 'rxjs';
-import { LoginResponse, UserProfile } from '../../model';
-// Interface locale pour typer l'utilisateur (à adapter selon ton modèle Spring Boot)
+import { Observable, tap, catchError, of, map } from 'rxjs';
+import { UserProfile } from '../../model';
+import { WorkshopApiService } from '../../../core/api/workshop-api.service';
+import { mapUserProfile } from '../../../core/api/api.mappers';
 
-
-// Interface pour typer la réponse du backend
-
+const DEMO_TOKEN = 'demo-jwt-workshop';
+const STORAGE_USER = 'user_profile';
+const STORAGE_DEMO = 'demo_session';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-  private http = inject(HttpClient);
+  private api = inject(WorkshopApiService);
   private platformId = inject(PLATFORM_ID);
-  
-  // URL de l'API Spring Boot (Port par défaut ou celui configuré pour ton projet)
-  private readonly API_URL = 'http://localhost:1802/api/auth'; 
 
-  // 🚦 SIGNALS : Gestion moderne et réactive de l'état dans Angular 18
-  isAuthenticated = signal<boolean>(this.hasToken());
+  isAuthenticated = signal<boolean>(this.hasSession());
   currentUser = signal<UserProfile | null>(this.getUserFromStorage());
 
-  /**
-   * Envoie les identifiants au backend Spring Boot pour authentification
-   * @param credentials { email, password }
-   */
-  login(credentials: any): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.API_URL}/login`, credentials).pipe(
-      tap({
-        next: (response) => {
-          if (response && response.token) {
-            // Sauvegarde locale sécurisée pour persister la session au rafraîchissement
-            localStorage.setItem('token', response.token);
-            localStorage.setItem('user_profile', JSON.stringify(response.user));
-            
-            // Mise à jour des Signals (tous les composants abonnés se mettront à jour graphiquement)
-            this.isAuthenticated.set(true);
-            this.currentUser.set(response.user);
-          }
-        },
-        error: (err) => {
-          console.error("Erreur d'authentification :", err);
-        }
+  login(credentials: { email: string; password: string }): Observable<UserProfile> {
+    return this.api.login(credentials).pipe(
+      map((user) => mapUserProfile(user)),
+      tap((profile) => this.applySession(profile, null))
+    );
+  }
+
+  restoreSession(): Observable<UserProfile | null> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return of(null);
+    }
+    if (this.isDemoSession()) {
+      const user = this.getUserFromStorage();
+      if (user) {
+        this.isAuthenticated.set(true);
+        this.currentUser.set(user);
+      }
+      return of(user);
+    }
+    return this.api.me().pipe(
+      map((u) => mapUserProfile(u)),
+      tap((profile) => this.applySession(profile, null)),
+      catchError(() => {
+        this.clearSession();
+        return of(null);
       })
     );
   }
 
-  /**
-   * Déconnexion complète de l'utilisateur et nettoyage du stockage local
-   */
-  logout(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user_profile');
-    
-    // Réinitialisation des états globaux
-    this.isAuthenticated.set(false);
-    this.currentUser.set(null);
+  refreshToken(): Observable<UserProfile | null> {
+    if (!isPlatformBrowser(this.platformId) || this.isDemoSession()) {
+      return of(this.currentUser());
+    }
+    return this.api.refresh().pipe(
+      map((u) => mapUserProfile(u)),
+      tap((profile) => this.applySession(profile, null)),
+      catchError(() => {
+        this.clearSession();
+        return of(null);
+      })
+    );
   }
 
-  /**
-   * Récupère le token JWT brut stocké (utilisé par l'intercepteur pour injecter le Bearer)
-   */
+  logout(): void {
+    if (!this.isDemoSession() && isPlatformBrowser(this.platformId)) {
+      this.api.logout().subscribe({ error: () => undefined });
+    }
+    this.clearSession();
+  }
+
   getToken(): string | null {
     if (!isPlatformBrowser(this.platformId)) return null;
-    return localStorage.getItem('token');
+    if (this.isDemoSession()) {
+      return localStorage.getItem('token');
+    }
+    return null;
   }
 
-  /** Rafraîchit le JWT via Spring Boot /auth/refresh */
-  refreshToken(): Observable<LoginResponse | null> {
-    if (!isPlatformBrowser(this.platformId)) return of(null);
-    const refresh = localStorage.getItem('refresh_token');
-    return this.http
-      .post<LoginResponse>(`${this.API_URL}/refresh`, { refreshToken: refresh })
-      .pipe(
-        tap((response) => {
-          if (response?.token) {
-            localStorage.setItem('token', response.token);
-            if (response.user) {
-              localStorage.setItem('user_profile', JSON.stringify(response.user));
-              this.currentUser.set(response.user);
-            }
-            this.isAuthenticated.set(true);
-          }
-        }),
-        catchError(() => of(null))
-      );
+  isDemoSession(): boolean {
+    if (!isPlatformBrowser(this.platformId)) return false;
+    return localStorage.getItem(STORAGE_DEMO) === 'true';
   }
 
-  /**
-   * Vérifie si l'utilisateur connecté possède un rôle spécifique (RBAC)
-   * @param role Le rôle à vérifier (ex: 'SUPER_ADMIN')
-   */
+  startDemoSession(user: UserProfile): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    localStorage.setItem(STORAGE_DEMO, 'true');
+    localStorage.setItem('token', DEMO_TOKEN);
+    localStorage.setItem(STORAGE_USER, JSON.stringify(user));
+    this.isAuthenticated.set(true);
+    this.currentUser.set(user);
+  }
+
   hasRole(role: string): boolean {
     const user = this.currentUser();
     return user ? user.roles.includes(role) : false;
   }
 
-  /**
-   * Vérification initiale de la présence du token dans le stockage local
-   */
-  private hasToken(): boolean {
-    if (!isPlatformBrowser(this.platformId)) return false;
-    return !!localStorage.getItem('token');
+  private applySession(user: UserProfile, token: string | null): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    localStorage.removeItem(STORAGE_DEMO);
+    if (token) {
+      localStorage.setItem('token', token);
+    } else {
+      localStorage.removeItem('token');
+    }
+    localStorage.setItem(STORAGE_USER, JSON.stringify(user));
+    this.isAuthenticated.set(true);
+    this.currentUser.set(user);
   }
 
-  /**
-   * Récupération initiale du profil utilisateur au démarrage de l'application
-   */
+  private clearSession(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem(STORAGE_USER);
+      localStorage.removeItem(STORAGE_DEMO);
+    }
+    this.isAuthenticated.set(false);
+    this.currentUser.set(null);
+  }
+
+  private hasSession(): boolean {
+    if (!isPlatformBrowser(this.platformId)) return false;
+    return !!localStorage.getItem(STORAGE_USER);
+  }
+
   private getUserFromStorage(): UserProfile | null {
     if (!isPlatformBrowser(this.platformId)) return null;
-    const userJson = localStorage.getItem('user_profile');
+    const userJson = localStorage.getItem(STORAGE_USER);
     try {
       return userJson ? JSON.parse(userJson) : null;
-    } catch (e) {
-      console.error("Erreur lors du parsing du profil utilisateur du localStorage", e);
+    } catch {
       return null;
     }
   }

@@ -1,31 +1,31 @@
-<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+<div class="mb-8 flex flex-wrap items-end justify-between gap-6">
   <div>
-    <h2 class="text-lg font-semibold text-slate-800">Programme & Agenda</h2>
-    <p class="text-sm text-slate-500">CRUD sessions — modification à la volée + notification SSE</p>
+    <h2 class="page-heading">Programme & Agenda</h2>
+    <p class="mt-1 text-xs text-zinc-400">CRUD sessions — modification à la volée + notification SSE</p>
   </div>
-  <button type="button" (click)="openCreate()" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+  <button type="button" (click)="openCreate()" class="btn-primary">
     + Nouvelle session
   </button>
 </div>
 
-<div class="grid gap-6 lg:grid-cols-2">
+<div class="grid gap-8 lg:grid-cols-2">
   @for (day of sessionsByDay(); track day.jour) {
     <div>
-      <h3 class="mb-3 text-sm font-semibold text-slate-700">{{ day.jour }}</h3>
-      <div class="space-y-3">
+      <h3 class="section-heading mb-4">{{ day.jour }}</h3>
+      <div class="space-y-4">
         @for (s of day.items; track s.id) {
-          <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft transition hover:border-blue-100">
-            <div class="flex flex-wrap items-start justify-between gap-3">
+          <article class="card-widget transition hover:border-zinc-300/60">
+            <div class="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p class="text-xs font-mono text-blue-600">{{ s.debut }} – {{ s.fin }}</p>
-                <h4 class="mt-1 font-semibold text-slate-800">{{ s.titre }}</h4>
-                <p class="mt-2 text-sm text-slate-600">🎤 {{ s.intervenant }}</p>
-                <p class="text-sm text-slate-500">📍 {{ s.salle }}</p>
-                <span class="mt-2 inline-flex rounded-lg px-2 py-0.5 text-xs font-medium" [class]="typeBadge(s.type)">{{ typeLabel(s.type) }}</span>
+                <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">{{ s.debut }} – {{ s.fin }}</p>
+                <h4 class="mt-2 font-medium text-zinc-800">{{ s.titre }}</h4>
+                <p class="mt-2 text-sm text-zinc-500">{{ s.intervenant }}</p>
+                <p class="text-sm text-zinc-400">{{ s.salle }}</p>
+                <span class="mt-3 inline-flex px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500" [class]="typeBadge(s.type)">{{ typeLabel(s.type) }}</span>
               </div>
               <div class="flex gap-2">
-                <button type="button" (click)="openEdit(s)" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Éditer</button>
-                <button type="button" (click)="deleteSession(s.id, $event)" class="rounded-xl border border-rose-200 px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50">Supprimer</button>
+                <button type="button" (click)="openEdit(s)" class="btn-secondary px-3 py-1.5">Éditer</button>
+                <button type="button" (click)="deleteSession(s.id, $event)" class="border border-zinc-200/60 px-3 py-1.5 text-xs uppercase tracking-wider text-zinc-400 transition hover:border-zinc-300 hover:text-zinc-700">Supprimer</button>
               </div>
             </div>
           </article>
@@ -36,52 +36,52 @@
 </div>
 
 @if (panelOpen() && editing(); as s) {
-  <div class="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-sm" (click)="closePanel()"></div>
-  <aside class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-xl">
-    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-      <h3 class="font-semibold text-slate-800">{{ isCreateMode() ? 'Nouvelle session' : 'Modifier la session' }}</h3>
-      <button type="button" (click)="closePanel()" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100">✕</button>
+  <div class="fixed inset-0 z-40 bg-zinc-900/10 backdrop-blur-sm" (click)="closePanel()"></div>
+  <aside class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-zinc-200/60 bg-white shadow-sm">
+    <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-5">
+      <h3 class="page-heading">{{ isCreateMode() ? 'Nouvelle session' : 'Modifier la session' }}</h3>
+      <button type="button" (click)="closePanel()" class="p-1 text-zinc-400 transition hover:text-zinc-800">✕</button>
     </div>
-    <form class="flex-1 space-y-4 overflow-y-auto p-6" (ngSubmit)="saveAndNotify()">
+    <form class="flex-1 space-y-5 overflow-y-auto p-6" (ngSubmit)="saveAndNotify()">
       <div>
-        <label class="mb-1 block text-xs font-medium text-slate-500">Jour</label>
-        <input [(ngModel)]="s.jour" name="jour" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        <label class="section-heading mb-2 block">Jour</label>
+        <input [(ngModel)]="s.jour" name="jour" class="input-minimal w-full" />
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-slate-500">Titre</label>
-        <input [(ngModel)]="s.titre" name="titre" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        <label class="section-heading mb-2 block">Titre</label>
+        <input [(ngModel)]="s.titre" name="titre" class="input-minimal w-full" />
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-slate-500">Intervenant</label>
-        <input [(ngModel)]="s.intervenant" name="intervenant" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        <label class="section-heading mb-2 block">Intervenant</label>
+        <input [(ngModel)]="s.intervenant" name="intervenant" class="input-minimal w-full" />
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-slate-500">Salle</label>
-        <input [(ngModel)]="s.salle" name="salle" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        <label class="section-heading mb-2 block">Salle</label>
+        <input [(ngModel)]="s.salle" name="salle" class="input-minimal w-full" />
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-500">Début</label>
-          <input [(ngModel)]="s.debut" name="debut" type="time" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <label class="section-heading mb-2 block">Début</label>
+          <input [(ngModel)]="s.debut" name="debut" type="time" class="input-minimal w-full" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-500">Fin</label>
-          <input [(ngModel)]="s.fin" name="fin" type="time" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <label class="section-heading mb-2 block">Fin</label>
+          <input [(ngModel)]="s.fin" name="fin" type="time" class="input-minimal w-full" />
         </div>
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-slate-500">Type</label>
-        <select [(ngModel)]="s.type" name="type" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+        <label class="section-heading mb-2 block">Type</label>
+        <select [(ngModel)]="s.type" name="type" class="input-minimal w-full">
           @for (t of types; track t) {
             <option [value]="t">{{ t }}</option>
           }
         </select>
       </div>
-      <button type="submit" class="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+      <button type="submit" class="btn-primary w-full">
         Enregistrer & notifier (SSE)
       </button>
       @if (pushSent()) {
-        <p class="text-center text-sm text-emerald-600">Notification envoyée</p>
+        <p class="text-center text-sm text-teal-600">Notification envoyée</p>
       }
     </form>
   </aside>

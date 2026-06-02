@@ -57,8 +57,7 @@ export class ParticipantsComponent implements OnInit {
       list = list.filter((p) => p.status === status);
     }
     if (sessionId !== 'ALL') {
-      const sid = Number(sessionId);
-      list = list.filter((p) => p.sessionIds?.includes(sid));
+      list = list.filter((p) => p.sessionIds?.includes(sessionId));
     }
 
     const key = this.sortKey();
@@ -155,11 +154,11 @@ export class ParticipantsComponent implements OnInit {
 
   statusClasses(status: ParticipantStatus): string {
     const map: Record<ParticipantStatus, string> = {
-      PRESENT: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-      INSCRIT: 'bg-blue-50 text-blue-700 ring-blue-600/20',
-      ABSENT: 'bg-rose-50 text-rose-700 ring-rose-600/20',
-      PARTIEL: 'bg-amber-50 text-amber-800 ring-amber-600/20',
+      PRESENT: 'text-teal-700',
+      INSCRIT: 'text-zinc-600',
+      ABSENT: 'text-zinc-400',
+      PARTIEL: 'text-zinc-500',
     };
-    return `inline-flex rounded-lg px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${map[status]}`;
+    return `inline-flex text-[10px] font-medium uppercase tracking-wider ${map[status]}`;
   }
 }

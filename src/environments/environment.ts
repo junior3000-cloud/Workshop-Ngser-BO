@@ -1,8 +1,8 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:1802/api',
-  /** Utiliser les mocks JSON si l'API est indisponible (atelier / démo). */
-  useMockFallback: true,
-  sseCheckInsUrl: 'http://localhost:1802/api/live/checkins',
-  sseProgrammeUrl: 'http://localhost:1802/api/live/programme',
+  /** Proxy dev (proxy.conf.json) → Spring Boot :8080 */
+  apiUrl: '/api/v1',
+  /** true = JSON /assets/mock ; false = API Spring (repli mock si erreur réseau) */
+  useMockFallback: false,
+  sseProgrammeUrl: '/api/v1/backoffice/sessions/events',
 };

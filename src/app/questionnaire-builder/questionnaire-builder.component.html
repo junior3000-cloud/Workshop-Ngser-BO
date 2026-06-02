@@ -1,30 +1,29 @@
-<a routerLink="/admin/questionnaires" class="mb-4 inline-flex text-sm font-medium text-blue-600 hover:text-blue-700">← Liste des questionnaires</a>
+<a routerLink="/admin/questionnaires" class="mb-6 inline-flex text-xs font-medium uppercase tracking-wider text-zinc-500 hover:text-zinc-800">← Liste des questionnaires</a>
 
-<div class="mb-6 flex items-center justify-between">
+<div class="mb-8 flex items-center justify-between gap-4">
   <div>
-    <h2 class="text-lg font-semibold text-slate-800">Questionnaire Builder</h2>
-    <p class="text-sm text-slate-500">Enquête satisfaction — Workshop 10 Juin 2026</p>
+    <h2 class="page-heading">Questionnaire Builder</h2>
+    <p class="mt-1 text-xs text-zinc-400">Enquête satisfaction — Workshop 10 Juin 2026</p>
   </div>
-  <button type="button" (click)="save()" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+  <button type="button" (click)="save()" class="btn-primary">
     Sauvegarder
   </button>
   @if (saved()) {
-    <span class="text-sm text-emerald-600">Enregistré</span>
+    <span class="text-xs uppercase tracking-wider text-teal-600">Enregistré</span>
   }
 </div>
 
 @if (questionnaire(); as q) {
-  <div class="grid gap-4 lg:grid-cols-12">
-  <!-- Outils -->
+  <div class="grid gap-6 lg:grid-cols-12">
   <aside class="lg:col-span-2">
-    <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-      <h3 class="mb-3 text-xs font-semibold uppercase text-slate-500">Types de questions</h3>
+    <div class="card-widget">
+      <h3 class="section-heading mb-4">Types de questions</h3>
       <div class="space-y-2">
         @for (t of types; track t) {
           <button
             type="button"
             (click)="addQuestion(t)"
-            class="w-full rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-700 hover:border-blue-200 hover:bg-blue-50"
+            class="w-full border border-dashed border-zinc-200/60 bg-zinc-50/50 px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-zinc-600 transition hover:border-zinc-300 hover:bg-white"
           >
             + {{ typeLabels[t] }}
           </button>
@@ -33,15 +32,14 @@
     </div>
   </aside>
 
-  <!-- Construction -->
-  <div class="space-y-3 lg:col-span-6">
-    <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-      <input id="questionnaire-title" [(ngModel)]="q.titre" class="w-full border-0 text-lg font-semibold text-slate-800 focus:ring-0" />
-      <input [(ngModel)]="q.description" class="mt-1 w-full border-0 text-sm text-slate-500 focus:ring-0" />
+  <div class="space-y-4 lg:col-span-6">
+    <div class="card-widget">
+      <input id="questionnaire-title" [(ngModel)]="q.titre" class="w-full border-0 text-lg font-medium text-zinc-800 focus:ring-0" />
+      <input [(ngModel)]="q.description" class="mt-2 w-full border-0 text-sm text-zinc-500 focus:ring-0" />
     </div>
 
     @if (createdMessage(); as cm) {
-      <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{{ cm }}</div>
+      <div class="card-widget text-sm text-zinc-700">{{ cm }}</div>
     }
 
     @for (question of q.questions; track question.id; let i = $index) {
@@ -51,40 +49,40 @@
         (dragstart)="onDragStart(i)"
         (dragover)="onDragOver($event)"
         (drop)="onDrop(i)"
-        class="cursor-pointer rounded-2xl border p-4 shadow-soft transition"
-        [class]="selectedId() === question.id ? 'border-blue-300 bg-blue-50/30' : 'border-slate-100 bg-white hover:border-slate-200'"
+        class="cursor-pointer border p-5 shadow-sm transition"
+        [class]="selectedId() === question.id ? 'border-zinc-400 bg-zinc-50/50' : 'border-zinc-200/60 bg-white hover:border-zinc-300/60'"
       >
-        <div class="mb-2 flex items-center justify-between gap-2 text-xs text-slate-500">
+        <div class="mb-3 flex items-center justify-between gap-2 text-xs text-zinc-400">
           <div class="flex items-center gap-2">
             <span class="cursor-grab">⋮⋮</span>
-            <span class="rounded-lg bg-slate-100 px-2 py-0.5 font-medium">{{ typeLabels[question.type] }}</span>
+            <span class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">{{ typeLabels[question.type] }}</span>
             @if (question.required) {
-              <span class="text-rose-500">*</span>
+              <span class="text-zinc-600">*</span>
             }
           </div>
-          <button type="button" (click)="deleteQuestion(question.id)" class="rounded-xl border border-rose-200 px-2 py-1 text-[11px] text-rose-600 hover:bg-rose-50">
+          <button type="button" (click)="deleteQuestion(question.id)" class="text-[10px] font-medium uppercase tracking-wider text-zinc-400 hover:text-zinc-700">
             Supprimer
           </button>
         </div>
-        <p class="text-sm font-medium text-slate-800">{{ question.label }}</p>
+        <p class="text-sm font-medium text-zinc-800">{{ question.label }}</p>
 
         @if (question.type === 'STARS') {
-          <p class="mt-2 text-amber-400">★ ★ ★ ★ ☆</p>
+          <p class="mt-2 text-zinc-300">★ ★ ★ ★ ☆</p>
         }
         @if (question.type === 'TEXT') {
-          <div class="mt-2 h-16 rounded-xl border border-slate-200 bg-slate-50"></div>
+          <div class="mt-3 h-16 border border-zinc-200/60 bg-zinc-50/50"></div>
         }
         @if (question.type === 'SINGLE' && question.options) {
-          <div class="mt-2 space-y-1">
+          <div class="mt-3 space-y-2">
             @for (o of question.options; track o.id) {
-              <label class="flex items-center gap-2 text-sm text-slate-600"><input type="radio" disabled /> {{ o.label }}</label>
+              <label class="flex items-center gap-2 text-sm text-zinc-600"><input type="radio" disabled /> {{ o.label }}</label>
             }
           </div>
         }
         @if (question.type === 'MULTIPLE' && question.options) {
-          <div class="mt-2 space-y-1">
+          <div class="mt-3 space-y-2">
             @for (o of question.options; track o.id) {
-              <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" disabled /> {{ o.label }}</label>
+              <label class="flex items-center gap-2 text-sm text-zinc-600"><input type="checkbox" disabled /> {{ o.label }}</label>
             }
           </div>
         }
@@ -92,38 +90,37 @@
     }
   </div>
 
-  <!-- Propriétés -->
   <aside class="lg:col-span-4">
     @if (selectedQuestion(); as sel) {
-      <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
-        <h3 class="text-sm font-semibold text-slate-800">Propriétés de la question</h3>
-        <div class="mt-4 space-y-4">
+      <div class="card-widget">
+        <h3 class="section-heading">Propriétés de la question</h3>
+        <div class="mt-5 space-y-5">
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-500">Texte de la question</label>
-            <textarea [(ngModel)]="sel.label" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
+            <label class="section-heading mb-2 block">Texte de la question</label>
+            <textarea [(ngModel)]="sel.label" rows="3" class="input-minimal w-full"></textarea>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-500">Type de question</label>
-            <select [(ngModel)]="sel.type" (change)="changeQuestionType($any($event.target).value)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+            <label class="section-heading mb-2 block">Type de question</label>
+            <select [(ngModel)]="sel.type" (change)="changeQuestionType($any($event.target).value)" class="input-minimal w-full">
               @for (t of types; track t) {
                 <option [value]="t">{{ typeLabels[t] }}</option>
               }
             </select>
           </div>
-          <label class="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" [(ngModel)]="sel.required" class="rounded border-slate-300 text-blue-600" />
+          <label class="flex items-center gap-2 text-sm text-zinc-700">
+            <input type="checkbox" [(ngModel)]="sel.required" class="rounded border-zinc-300 text-zinc-800" />
             Obligatoire
           </label>
           @if (sel.options) {
             <div>
-              <div class="mb-2 flex items-center justify-between gap-2">
-                <label class="block text-xs font-medium text-slate-500">Options de réponse</label>
-                <button type="button" (click)="addOption(sel.id)" class="rounded-xl border border-slate-200 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50">Ajouter</button>
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <label class="section-heading">Options de réponse</label>
+                <button type="button" (click)="addOption(sel.id)" class="btn-secondary px-2 py-1">Ajouter</button>
               </div>
               @for (opt of sel.options; track opt.id) {
                 <div class="mb-2 flex items-center gap-2">
-                  <input [(ngModel)]="opt.label" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                  <button type="button" (click)="removeOption(sel.id, opt.id)" class="rounded-xl border border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">Supprimer</button>
+                  <input [(ngModel)]="opt.label" class="input-minimal flex-1" />
+                  <button type="button" (click)="removeOption(sel.id, opt.id)" class="text-[10px] uppercase tracking-wider text-zinc-400 hover:text-zinc-700">Supprimer</button>
                 </div>
               }
             </div>
@@ -131,7 +128,7 @@
         </div>
       </div>
     } @else {
-      <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+      <div class="border border-dashed border-zinc-200/60 bg-zinc-50/30 p-10 text-center text-sm text-zinc-400">
         Sélectionnez une question
       </div>
     }

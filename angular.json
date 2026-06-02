@@ -72,7 +72,8 @@
               "buildTarget": "ngser_workshop:build:production"
             },
             "development": {
-              "buildTarget": "ngser_workshop:build:development"
+              "buildTarget": "ngser_workshop:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

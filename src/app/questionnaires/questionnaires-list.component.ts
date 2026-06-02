@@ -31,12 +31,19 @@ export class QuestionnairesListComponent implements OnInit {
   }
 
   createNew(): void {
-    const q = this.data.createQuestionnaire({
+    this.data.createQuestionnaire({
       titre: 'Nouveau questionnaire',
       description: 'Description de l\'enquête',
     });
     this.message.set('Questionnaire créé — ouverture de l\'éditeur...');
-    this.router.navigate(['/admin/questionnaires', q.id, 'edit'], { queryParams: { new: 'true' } });
+    this.data.loadQuestionnaires().subscribe(() => {
+      const latest = this.data.questionnaires().at(-1);
+      if (latest) {
+        this.router.navigate(['/admin/questionnaires', latest.id, 'edit'], {
+          queryParams: { new: 'true' },
+        });
+      }
+    });
   }
 
   setPage(p: number): void {
@@ -49,13 +56,13 @@ export class QuestionnairesListComponent implements OnInit {
     this.page.set(1);
   }
 
-  delete(id: number): void {
+  delete(id: string): void {
     if (!confirm('Supprimer ce questionnaire ?')) return;
     this.data.deleteQuestionnaire(id);
     this.message.set('Questionnaire supprimé.');
   }
 
-  setActif(id: number): void {
+  setActif(id: string): void {
     this.data.setQuestionnaireActif(id);
     this.message.set('Questionnaire activé pour l\'événement.');
   }

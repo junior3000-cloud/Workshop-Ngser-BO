@@ -31,7 +31,7 @@ export class ProgrammeComponent implements OnInit {
       this.route.paramMap.subscribe((params) => {
         const id = params.get('id');
         if (id) {
-          const s = this.data.getSessionById(Number(id));
+          const s = this.data.getSessionById(id);
           if (s) this.openEdit({ ...s });
         }
       });
@@ -51,7 +51,7 @@ export class ProgrammeComponent implements OnInit {
   openCreate(): void {
     this.isCreateMode.set(true);
     this.editing.set({
-      id: 0,
+      id: '',
       titre: '',
       intervenant: '',
       salle: '',
@@ -95,7 +95,7 @@ export class ProgrammeComponent implements OnInit {
     this.closePanel();
   }
 
-  deleteSession(id: number, event: Event): void {
+  deleteSession(id: string, event: Event): void {
     event.stopPropagation();
     if (!confirm('Supprimer cette session ?')) return;
     this.data.deleteSession(id);
@@ -113,10 +113,10 @@ export class ProgrammeComponent implements OnInit {
 
   typeBadge(type: SessionType): string {
     const map: Record<SessionType, string> = {
-      CONFERENCE: 'bg-violet-50 text-violet-700',
-      ATELIER: 'bg-blue-50 text-blue-700',
-      PAUSE: 'bg-slate-100 text-slate-600',
-      KEYNOTE: 'bg-amber-50 text-amber-800',
+      CONFERENCE: 'text-zinc-600',
+      ATELIER: 'text-zinc-600',
+      PAUSE: 'text-zinc-400',
+      KEYNOTE: 'text-zinc-700',
     };
     return map[type];
   }

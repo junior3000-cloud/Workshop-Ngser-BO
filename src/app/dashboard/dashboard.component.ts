@@ -26,6 +26,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   sseConnected = false;
 
   readonly chartPath = computed(() => this.buildLinePath(this.arrivalsChart()));
+  readonly chartPoints = computed(() => this.buildChartPoints(this.arrivalsChart()));
 
   readonly confirmationStats = this.data.confirmationStats;
 
@@ -51,15 +52,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private buildLinePath(points: ArrivalChartPoint[]): string {
-    if (!points.length) return '';
+    return this.buildChartPoints(points)
+      .map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x},${pt.y}`)
+      .join(' ');
+  }
+
+  private buildChartPoints(points: ArrivalChartPoint[]): { x: number; y: number }[] {
+    if (!points.length) return [];
     const max = Math.max(...points.map((p) => p.arrivees), 1);
     const w = 400;
     const h = 120;
-    const coords = points.map((p, i) => {
-      const x = (i / (points.length - 1 || 1)) * w;
-      const y = h - (p.arrivees / max) * (h - 10) - 5;
-      return `${i === 0 ? 'M' : 'L'}${x},${y}`;
-    });
-    return coords.join(' ');
+    return points.map((p, i) => ({
+      x: (i / (points.length - 1 || 1)) * w,
+      y: h - (p.arrivees / max) * (h - 10) - 5,
+    }));
   }
 }

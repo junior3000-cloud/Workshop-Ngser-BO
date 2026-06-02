@@ -1,101 +1,100 @@
-<a routerLink="/admin/participants" class="mb-6 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700">
+<a routerLink="/admin/participants" class="mb-8 inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-zinc-500 hover:text-zinc-800">
   ← Retour aux participants
 </a>
 
 @if (participant(); as p) {
-  <div class="mb-6">
-    <h2 class="text-lg font-semibold text-slate-800">{{ p.prenom }} {{ p.nom }}</h2>
-    <p class="text-sm text-slate-500">Fiche invité — {{ p.entreprise }}</p>
+  <div class="mb-8">
+    <h2 class="page-heading">{{ p.prenom }} {{ p.nom }}</h2>
+    <p class="mt-1 text-xs text-zinc-400">Fiche invité — {{ p.entreprise }}</p>
   </div>
 
-  <div class="grid gap-6 lg:grid-cols-2">
-    <div class="space-y-6">
-      <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
-        <div class="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left sm:gap-6">
-          <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-2xl font-bold" [class]="avatarColor(p.id)">
+  <div class="grid gap-8 lg:grid-cols-2">
+    <div class="space-y-8">
+      <section class="card-widget">
+        <div class="flex flex-col items-center text-center sm:flex-row sm:items-start sm:gap-6 sm:text-left">
+          <div class="flex h-20 w-20 shrink-0 items-center justify-center text-xl font-light uppercase tracking-wider" [class]="avatarColor(p.id)">
             {{ p.prenom.charAt(0) }}{{ p.nom.charAt(0) }}
           </div>
           <div class="mt-4 sm:mt-0 sm:flex-1">
-            <h3 class="text-xl font-semibold text-slate-800">{{ p.prenom }} {{ p.nom }}</h3>
-            <p class="mt-1 text-sm text-slate-500">{{ p.email }}</p>
-            <span class="mt-3 inline-flex rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">{{ statusLabel(p.status) }}</span>
+            <h3 class="text-lg font-medium text-zinc-800">{{ p.prenom }} {{ p.nom }}</h3>
+            <p class="mt-1 text-sm text-zinc-500">{{ p.email }}</p>
+            <span class="mt-4 inline-flex text-[10px] font-medium uppercase tracking-wider text-zinc-500">{{ statusLabel(p.status) }}</span>
           </div>
         </div>
 
-        <form class="mt-6 space-y-4" (ngSubmit)="save()">
+        <form class="mt-8 space-y-5" (ngSubmit)="save()">
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-500">Entreprise</label>
-            <input [(ngModel)]="p.entreprise" name="entreprise" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            <label class="section-heading mb-2 block">Entreprise</label>
+            <input [(ngModel)]="p.entreprise" name="entreprise" class="input-minimal w-full" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-500">Téléphone / Email</label>
-            <input [(ngModel)]="p.email" name="email" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+            <label class="section-heading mb-2 block">Téléphone / Email</label>
+            <input [(ngModel)]="p.email" name="email" class="input-minimal w-full" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-500">Statut</label>
-            <select [(ngModel)]="p.status" name="status" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <label class="section-heading mb-2 block">Statut</label>
+            <select [(ngModel)]="p.status" name="status" class="input-minimal w-full">
               @for (s of statuses; track s) {
                 <option [value]="s">{{ statusLabel(s) }}</option>
               }
             </select>
           </div>
-          <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Enregistrer</button>
+          <button type="submit" class="btn-primary">Enregistrer</button>
           @if (saved()) {
-            <span class="ml-2 text-sm text-emerald-600">Enregistré</span>
+            <span class="ml-3 text-xs uppercase tracking-wider text-teal-600">Enregistré</span>
           }
         </form>
       </section>
 
-      <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
-        <h3 class="text-sm font-semibold text-slate-800">Badge & QR Code</h3>
-        <p class="mt-1 text-xs text-slate-500">ID : {{ p.badgeId }}</p>
-        <div class="mt-4 flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">
+      <section class="card-widget">
+        <h3 class="section-heading">Badge & QR Code</h3>
+        <p class="mt-2 text-xs text-zinc-400">ID : {{ p.badgeId }}</p>
+        <div class="mt-5 flex h-32 items-center justify-center border border-dashed border-zinc-200/60 bg-zinc-50/50">
           <div class="grid grid-cols-5 gap-1 p-2">
             @for (i of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; track i) {
-              <div class="h-3 w-3 rounded-sm" [class]="i % 3 === 0 ? 'bg-slate-800' : 'bg-slate-200'"></div>
+              <div class="h-3 w-3" [class]="i % 3 === 0 ? 'bg-zinc-800' : 'bg-zinc-200'"></div>
             }
           </div>
         </div>
-        <button type="button" (click)="downloadQr()" class="mt-4 w-full rounded-xl bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        <button type="button" (click)="downloadQr()" class="btn-primary mt-5 w-full">
           Télécharger invitation PDF / QR
         </button>
-        <button type="button" (click)="resetBadge()" class="mt-2 w-full rounded-xl border border-rose-200 bg-rose-50 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100">
+        <button type="button" (click)="resetBadge()" class="btn-secondary mt-3 w-full">
           Réinitialiser le statut du badge
         </button>
       </section>
     </div>
 
-    <div class="space-y-6">
-      <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
-        <h3 class="text-sm font-semibold text-slate-800">Historique des scans</h3>
-        <ol class="mt-4 space-y-0 border-l-2 border-slate-100 pl-4">
+    <div class="space-y-8">
+      <section class="card-widget">
+        <h3 class="section-heading">Historique des scans</h3>
+        <ol class="mt-5 divide-y divide-zinc-100">
           @for (h of p.presenceHistory; track $index) {
-            <li class="relative pb-6 last:pb-0">
-              <span class="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-blue-400 ring-4 ring-white"></span>
-              <p class="text-xs font-mono text-blue-600">{{ h.heure }}</p>
-              <p class="text-sm font-medium text-slate-800">{{ h.libelle ?? h.type }}</p>
-              <p class="text-xs text-slate-500">{{ h.date }}</p>
+            <li class="py-4 first:pt-0 last:pb-0">
+              <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">{{ h.heure }}</p>
+              <p class="mt-1 text-sm font-medium text-zinc-800">{{ h.libelle ?? h.type }}</p>
+              <p class="text-xs text-zinc-400">{{ h.date }}</p>
             </li>
           } @empty {
-            <p class="text-sm text-slate-500">Aucun passage enregistré.</p>
+            <p class="text-sm text-zinc-400">Aucun passage enregistré.</p>
           }
         </ol>
       </section>
 
-      <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
-        <h3 class="text-sm font-semibold text-slate-800">Questionnaires répondus</h3>
-        <ul class="mt-3 space-y-2">
+      <section class="card-widget">
+        <h3 class="section-heading">Questionnaires répondus</h3>
+        <ul class="mt-4 divide-y divide-zinc-100">
           @for (q of p.questionnairesRepondus ?? []; track q) {
-            <li class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
-              <span class="text-emerald-500">✓</span> {{ q }}
+            <li class="py-3 text-sm text-zinc-700 first:pt-0 last:pb-0">
+              {{ q }}
             </li>
           } @empty {
-            <p class="text-sm text-slate-500">Aucune réponse pour le moment.</p>
+            <p class="text-sm text-zinc-400">Aucune réponse pour le moment.</p>
           }
         </ul>
       </section>
     </div>
   </div>
 } @else {
-  <p class="text-rose-600">Participant introuvable.</p>
+  <p class="text-sm text-zinc-600">Participant introuvable.</p>
 }

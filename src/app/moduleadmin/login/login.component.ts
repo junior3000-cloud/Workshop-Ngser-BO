@@ -14,8 +14,8 @@ export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
 
-  email = '';
-  password = '';
+  email = 'superadmin@ngser.com';
+  password = 'SuperAdmin@2026';
   error = signal<string | null>(null);
   loading = signal(false);
 
@@ -31,25 +31,22 @@ export class LoginComponent {
       },
       error: () => {
         this.loading.set(false);
-        this.error.set('Connexion impossible. Utilisez le mode démo ci-dessous.');
+        this.error.set(
+          'Connexion impossible (API sur :8080 + ng serve avec proxy). Utilisez le mode démo ci-dessous.'
+        );
       },
     });
   }
 
-  /** Accès atelier sans backend Spring Boot */
   loginDemo(): void {
     const demoUser: UserProfile = {
-      id: 1,
+      id: 'demo-admin',
       nom: 'Admin',
       prenom: 'Workshop',
       email: 'admin.ngser@workshop.ci',
       roles: ['ADMIN', 'SUPER_ADMIN'],
     };
-    localStorage.setItem('token', 'demo-jwt-workshop');
-    localStorage.setItem('refresh_token', 'demo-refresh-workshop');
-    localStorage.setItem('user_profile', JSON.stringify(demoUser));
-    this.auth.isAuthenticated.set(true);
-    this.auth.currentUser.set(demoUser);
+    this.auth.startDemoSession(demoUser);
     this.router.navigate(['/admin/dashboard']);
   }
 }

@@ -1,99 +1,95 @@
-<div class="mb-6">
-  <h2 class="text-lg font-semibold text-slate-800">Tableau de bord Live</h2>
-  <p class="text-sm text-slate-500">Événement Workshop Banque & Assurance — 10 Juin 2026, Abidjan</p>
+<div class="mb-8">
+  <h2 class="page-heading">Tableau de bord Live</h2>
+  <p class="mt-1 text-xs text-zinc-400">Événement Workshop Banque & Assurance — 10 Juin 2026, Abidjan</p>
 </div>
 
 @if (confirmationStats(); as c) {
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white px-5 py-4 shadow-soft">
+  <div class="card-widget mb-8 flex flex-wrap items-center justify-between gap-4">
     <div>
-      <p class="text-sm font-medium text-slate-800">Confirmations invitations</p>
-      <p class="text-xs text-slate-500">{{ c.confirme }} confirmé(s) · {{ c.envoyee }} envoyée(s) · {{ c.enAttente }} en attente</p>
+      <p class="section-heading">Confirmations invitations</p>
+      <p class="mt-2 text-sm text-zinc-600">{{ c.confirme }} confirmé(s) · {{ c.envoyee }} envoyée(s) · {{ c.enAttente }} en attente</p>
     </div>
-    <a routerLink="/admin/invitations" class="text-sm font-medium text-blue-600 hover:text-blue-700">Gérer les invitations →</a>
+    <a routerLink="/admin/invitations" class="text-xs font-medium uppercase tracking-wider text-zinc-500 transition hover:text-zinc-800">Gérer les invitations →</a>
   </div>
 }
 
 @if (stats(); as s) {
-  <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
-      <div class="flex items-start justify-between">
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Participants inscrits</p>
-          <p class="mt-2 text-3xl font-bold text-slate-800">{{ s.totalInscrits }}</p>
-        </div>
-        <span class="rounded-xl bg-blue-50 p-2 text-lg">👥</span>
-      </div>
+  <div class="mb-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="card-widget">
+      <p class="section-heading">Participants inscrits</p>
+      <p class="mt-3 text-3xl font-light text-zinc-800">{{ s.totalInscrits }}</p>
     </div>
-    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
-      <div class="flex items-start justify-between">
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Taux de présence</p>
-          <p class="mt-2 text-3xl font-bold text-emerald-600">{{ s.tauxPresence | number:'1.1-1' }}<span class="text-lg text-slate-400">%</span></p>
-        </div>
-        <span class="rounded-xl bg-emerald-50 p-2 text-lg">✓</span>
-      </div>
+    <div class="card-widget">
+      <p class="section-heading">Taux de présence</p>
+      <p class="mt-3 text-3xl font-light text-zinc-800">{{ s.tauxPresence | number:'1.1-1' }}<span class="text-lg text-zinc-400">%</span></p>
     </div>
-    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
-      <div class="flex items-start justify-between">
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Sessions en cours</p>
-          <p class="mt-2 text-3xl font-bold text-violet-600">{{ s.sessionsEnCours }}</p>
-        </div>
-        <span class="rounded-xl bg-violet-50 p-2 text-lg">📅</span>
-      </div>
+    <div class="card-widget">
+      <p class="section-heading">Sessions en cours</p>
+      <p class="mt-3 text-3xl font-light text-zinc-800">{{ s.sessionsEnCours }}</p>
     </div>
-    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
-      <div class="flex items-start justify-between">
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Questionnaires remplis</p>
-          <p class="mt-2 text-3xl font-bold text-blue-600">{{ s.questionnairesRemplis }}</p>
-        </div>
-        <span class="rounded-xl bg-sky-50 p-2 text-lg">📝</span>
-      </div>
+    <div class="card-widget">
+      <p class="section-heading">Questionnaires remplis</p>
+      <p class="mt-3 text-3xl font-light text-zinc-800">{{ s.questionnairesRemplis }}</p>
     </div>
   </div>
 }
 
-<div class="grid gap-6 xl:grid-cols-3">
-  <section class="xl:col-span-2 rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
-    <h3 class="text-sm font-semibold text-slate-800">Évolution des arrivées par heure</h3>
-    <p class="mb-4 text-xs text-slate-500">10 Juin 2026 — scans badge entrée principale</p>
+<div class="grid gap-8 xl:grid-cols-3">
+  <section class="card-widget xl:col-span-2">
+    <div class="mb-6 flex items-start justify-between gap-4">
+      <div>
+        <h3 class="section-heading">Évolution des arrivées par heure</h3>
+        <p class="mt-1 text-xs text-zinc-400">10 Juin 2026 — scans badge entrée principale</p>
+      </div>
+    </div>
     @if (arrivalsChart().length) {
-      <svg viewBox="0 0 400 130" class="h-40 w-full" role="img" aria-label="Graphique des arrivées">
-        <defs>
-          <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.2" />
-            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path [attr.d]="chartPath() + ' L400,125 L0,125 Z'" fill="url(#lineGrad)" />
-        <path [attr.d]="chartPath()" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" />
+      <svg viewBox="0 0 400 145" class="h-44 w-full" role="img" aria-label="Graphique des arrivées">
+        @for (i of [0, 1, 2, 3, 4]; track i) {
+          <line
+            x1="0"
+            [attr.y1]="20 + i * 25"
+            x2="400"
+            [attr.y2]="20 + i * 25"
+            stroke="#e4e4e7"
+            stroke-width="0.5"
+          />
+        }
+        <path [attr.d]="chartPath()" fill="none" stroke="#f9a8d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        @for (pt of chartPoints(); track $index) {
+          <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.5" />
+        }
         @for (p of arrivalsChart(); track p.heure; let i = $index) {
-          <text [attr.x]="(i / (arrivalsChart().length - 1 || 1)) * 400" y="128" class="fill-slate-400 text-[9px]" text-anchor="middle">{{ p.heure }}</text>
+          <text
+            [attr.x]="(i / (arrivalsChart().length - 1 || 1)) * 400"
+            y="142"
+            class="fill-zinc-400 text-[8px] uppercase"
+            text-anchor="middle"
+            style="letter-spacing: 0.08em"
+          >{{ p.heure }}</text>
         }
       </svg>
     }
   </section>
 
-  <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-soft">
-    <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-sm font-semibold text-slate-800">Émargement live</h3>
+  <section class="card-widget">
+    <div class="mb-6 flex items-center justify-between">
+      <h3 class="section-heading">Émargement live</h3>
       @if (sseConnected) {
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-          <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-teal-600">
+          <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-500"></span>
           SSE
         </span>
       }
     </div>
-    <ul class="max-h-80 space-y-3 overflow-y-auto pr-1">
+    <ul class="max-h-80 divide-y divide-zinc-100 overflow-y-auto">
       @for (event of recentCheckIns(); track event.id) {
-        <li class="border-b border-slate-50 pb-3 text-sm last:border-0">
-          <span class="font-mono text-xs text-blue-600">{{ event.heure }}</span>
-          <p class="mt-0.5 text-slate-800">
+        <li class="py-4 text-sm first:pt-0 last:pb-0">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">{{ event.heure }}</span>
+          <p class="mt-1 text-zinc-800">
             <span class="font-medium">{{ event.participantPrenom }} {{ event.participantNom }}</span>
-            <span class="text-slate-500"> — badge scanné</span>
+            <span class="text-zinc-400"> — badge scanné</span>
           </p>
-          <p class="text-xs text-slate-500">{{ event.lieu }}</p>
+          <p class="mt-0.5 text-xs text-zinc-400">{{ event.lieu }}</p>
         </li>
       }
     </ul>

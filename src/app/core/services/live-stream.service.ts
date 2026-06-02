@@ -4,20 +4,20 @@ import { Observable, Subject, interval, Subscription } from 'rxjs';
 import { CheckInEvent } from '../models/workshop.models';
 import { WorkshopDataService } from './workshop-data.service';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../moduleadmin/auth/_service/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class LiveStreamService implements OnDestroy {
   private platformId = inject(PLATFORM_ID);
   private data = inject(WorkshopDataService);
+  private auth = inject(AuthService);
   private mockSub?: Subscription;
-  private eventSource?: EventSource;
+  private programmeSource?: EventSource;
 
   private readonly mockNames = [
     { nom: 'Yao', prenom: 'Christelle', badgeId: 'BDG-1501' },
     { nom: 'Sanogo', prenom: 'Youssouf', badgeId: 'BDG-1502' },
     { nom: 'N\'Guessan', prenom: 'Élodie', badgeId: 'BDG-1503' },
-    { nom: 'Touré', prenom: 'Abdoulaye', badgeId: 'BDG-1504' },
-    { nom: 'Camara', prenom: 'Mariam', badgeId: 'BDG-1505' },
   ];
   private nameIndex = 0;
 
@@ -28,27 +28,44 @@ export class LiveStreamService implements OnDestroy {
       return subject.asObservable();
     }
 
-    if (!environment.useMockFallback) {
+    if (!environment.useMockFallback && !this.auth.isDemoSession()) {
+      this.startMockStream(subject);
+      return subject.asObservable();
+    }
+
+    this.startMockStream(subject);
+    return subject.asObservable();
+  }
+
+  notifyProgrammeUpdate(sessionTitle: string): Observable<string> {
+    const subject = new Subject<string>();
+    const msg = `[SSE] Mise à jour diffusée : « ${sessionTitle} »`;
+
+    if (
+      !environment.useMockFallback &&
+      !this.auth.isDemoSession() &&
+      isPlatformBrowser(this.platformId)
+    ) {
       try {
-        this.eventSource = new EventSource(environment.sseCheckInsUrl);
-        this.eventSource.onmessage = (ev) => {
-          const event = JSON.parse(ev.data) as CheckInEvent;
-          this.data.pushCheckIn(event);
-          this.data.incrementStatsOnCheckIn();
-          subject.next(event);
+        this.programmeSource?.close();
+        this.programmeSource = new EventSource(environment.sseProgrammeUrl, {
+          withCredentials: true,
+        });
+        this.programmeSource.onmessage = () => {
+          subject.next(msg);
         };
-        this.eventSource.onerror = () => {
-          this.eventSource?.close();
-          this.startMockStream(subject);
+        this.programmeSource.onerror = () => {
+          subject.next(msg);
         };
+        setTimeout(() => subject.next(msg), 500);
         return subject.asObservable();
       } catch {
-        this.startMockStream(subject);
+        subject.next(msg);
         return subject.asObservable();
       }
     }
 
-    this.startMockStream(subject);
+    subject.next(msg);
     return subject.asObservable();
   }
 
@@ -72,37 +89,11 @@ export class LiveStreamService implements OnDestroy {
     });
   }
 
-  notifyProgrammeUpdate(sessionTitle: string): Observable<string> {
-    const subject = new Subject<string>();
-    const msg = `[SSE] Mise à jour diffusée : « ${sessionTitle} »`;
-
-    if (!environment.useMockFallback && isPlatformBrowser(this.platformId)) {
-      try {
-        const es = new EventSource(environment.sseProgrammeUrl);
-        es.onmessage = () => {
-          subject.next(msg);
-          es.close();
-        };
-        es.onerror = () => {
-          es.close();
-          subject.next(msg);
-        };
-        return subject.asObservable();
-      } catch {
-        subject.next(msg);
-        return subject.asObservable();
-      }
-    }
-
-    subject.next(msg);
-    return subject.asObservable();
-  }
-
   disconnect(): void {
     this.mockSub?.unsubscribe();
     this.mockSub = undefined;
-    this.eventSource?.close();
-    this.eventSource = undefined;
+    this.programmeSource?.close();
+    this.programmeSource = undefined;
   }
 
   ngOnDestroy(): void {
