@@ -1,0 +1,589 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-workshop-ngser-bo-api",
+    "name": "Workshop NGSER - Back-Office API",
+    "description": "Collection pour tester l'API Spring Boot du back-office Workshop NGSER.\n\n**Démarrage**\n1. Démarrer PostgreSQL, Redis, MinIO et l'API (`./mvnw spring-boot:run`).\n2. Importer cette collection et l'environnement `Workshop-NGSER-BO-Local`.\n3. Exécuter **Auth → Login** (compte seed : `superadmin@ngser.com` / `SuperAdmin@2026`).\n4. Les scripts enregistrent automatiquement `accessToken`, `refreshToken` et les IDs utiles.\n\n**Authentification**\n- Login/refresh posent des cookies HttpOnly (`ACCESS_TOKEN`, `REFRESH_TOKEN`).\n- Les requêtes protégées utilisent `Authorization: Bearer {{accessToken}}` (extrait des cookies après login).\n- Refresh attend le cookie `REFRESH_TOKEN` (header Cookie sur la requête Refresh).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('baseUrl')) {",
+          "    pm.collectionVariables.set('baseUrl', 'http://localhost:8080');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "participantId", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "questionnaireId", "value": "" },
+    { "key": "qrToken", "value": "" },
+    { "key": "adminEmail", "value": "superadmin@ngser.com" },
+    { "key": "adminPassword", "value": "SuperAdmin@2026" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Actuator Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function extractCookie(name) {",
+                  "    const headers = pm.response.headers.all();",
+                  "    for (const h of headers) {",
+                  "        if (h.key.toLowerCase() !== 'set-cookie') continue;",
+                  "        const m = h.value.match(new RegExp(name + '=([^;]+)'));",
+                  "        if (m) return m[1];",
+                  "    }",
+                  "    return null;",
+                  "}",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const access = extractCookie('ACCESS_TOKEN');",
+                  "const refresh = extractCookie('REFRESH_TOKEN');",
+                  "function setVar(k, v) {",
+                  "    pm.collectionVariables.set(k, v);",
+                  "    try { pm.environment.set(k, v); } catch (e) {}",
+                  "}",
+                  "if (access) setVar('accessToken', access);",
+                  "if (refresh) setVar('refreshToken', refresh);",
+                  "const body = pm.response.json();",
+                  "if (body.id) setVar('userId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        },
+        {
+          "name": "Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function extractCookie(name) {",
+                  "    const headers = pm.response.headers.all();",
+                  "    for (const h of headers) {",
+                  "        if (h.key.toLowerCase() !== 'set-cookie') continue;",
+                  "        const m = h.value.match(new RegExp(name + '=([^;]+)'));",
+                  "        if (m) return m[1];",
+                  "    }",
+                  "    return null;",
+                  "}",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const access = extractCookie('ACCESS_TOKEN');",
+                  "const refresh = extractCookie('REFRESH_TOKEN');",
+                  "function setVar(k, v) {",
+                  "    pm.collectionVariables.set(k, v);",
+                  "    try { pm.environment.set(k, v); } catch (e) {}",
+                  "}",
+                  "if (access) setVar('accessToken', access);",
+                  "if (refresh) setVar('refreshToken', refresh);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "REFRESH_TOKEN={{refreshToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "REFRESH_TOKEN={{refreshToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/users"
+          }
+        },
+        {
+          "name": "Get user by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Create user (SUPER_ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    if (body.id) pm.collectionVariables.set('userId', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin.workshop@example.com\",\n  \"password\": \"ChangeMe@2026\",\n  \"firstname\": \"Jean\",\n  \"lastname\": \"Dupont\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/users"
+          }
+        },
+        {
+          "name": "Update user",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Jean\",\n  \"lastname\": \"Martin\",\n  \"role\": \"ADMIN\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Upload profile photo",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/users/{{userId}}/photo"
+          }
+        },
+        {
+          "name": "Delete user (SUPER_ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/backoffice/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Participants",
+      "item": [
+        {
+          "name": "List participants (paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/backoffice/participants?page=0&size=20&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "backoffice", "participants"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "search", "value": "", "description": "Recherche optionnelle (nom, email, entreprise…)" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get participant by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/participants/{{participantId}}"
+          }
+        },
+        {
+          "name": "Create participant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    if (body.id) pm.collectionVariables.set('participantId', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Marie\",\n  \"lastname\": \"Kouassi\",\n  \"company\": \"Banque Atlantique\",\n  \"position\": \"Directrice risques\",\n  \"email\": \"marie.kouassi@example.com\",\n  \"phone\": \"+2250700000000\",\n  \"invitationStatus\": \"PENDING\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/participants"
+          }
+        },
+        {
+          "name": "Update participant",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Marie\",\n  \"lastname\": \"Kouassi\",\n  \"company\": \"Banque Atlantique\",\n  \"position\": \"Directrice risques\",\n  \"email\": \"marie.kouassi@example.com\",\n  \"phone\": \"+2250700000001\",\n  \"invitationStatus\": \"SENT\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/participants/{{participantId}}"
+          }
+        },
+        {
+          "name": "Update invitation status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invitationStatus\": \"CONFIRMED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/participants/{{participantId}}/invitation-status"
+          }
+        },
+        {
+          "name": "Generate QR code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    if (body.qrToken) pm.collectionVariables.set('qrToken', body.qrToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/backoffice/participants/{{participantId}}/qr-code"
+          }
+        },
+        {
+          "name": "Import CSV",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "CSV : firstname,lastname,email,company,position,phone"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/participants/import"
+          }
+        },
+        {
+          "name": "Export all",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/participants/export"
+          }
+        },
+        {
+          "name": "Delete participant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/backoffice/participants/{{participantId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "List sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/sessions"
+          }
+        },
+        {
+          "name": "Get session by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/sessions/{{sessionId}}"
+          }
+        },
+        {
+          "name": "Program SSE events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "text/event-stream" }],
+            "url": "{{baseUrl}}/api/v1/backoffice/sessions/events",
+            "description": "Flux Server-Sent Events (programme live). Postman affiche le flux en continu."
+          }
+        },
+        {
+          "name": "Create session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    if (body.id) pm.collectionVariables.set('sessionId', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ouverture — Banque & Assurance 2026\",\n  \"description\": \"Mot de bienvenue et présentation du programme\",\n  \"speakerName\": \"Dr. Aminata Diallo\",\n  \"speakerCompanyPosition\": \"CEO, NGSER\",\n  \"roomName\": \"Auditorium A\",\n  \"startTime\": \"2026-06-15T08:00:00Z\",\n  \"endTime\": \"2026-06-15T09:00:00Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/sessions"
+          }
+        },
+        {
+          "name": "Update session",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ouverture — Banque & Assurance 2026 (mis à jour)\",\n  \"description\": \"Mot de bienvenue\",\n  \"speakerName\": \"Dr. Aminata Diallo\",\n  \"speakerCompanyPosition\": \"CEO, NGSER\",\n  \"roomName\": \"Auditorium A\",\n  \"startTime\": \"2026-06-15T08:30:00Z\",\n  \"endTime\": \"2026-06-15T09:30:00Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/sessions/{{sessionId}}"
+          }
+        },
+        {
+          "name": "Delete session",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/backoffice/sessions/{{sessionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Questionnaires",
+      "item": [
+        {
+          "name": "List questionnaires",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/questionnaires"
+          }
+        },
+        {
+          "name": "Get questionnaire by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/questionnaires/{{questionnaireId}}"
+          }
+        },
+        {
+          "name": "Create questionnaire",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    if (body.id) pm.collectionVariables.set('questionnaireId', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Satisfaction atelier J1\",\n  \"published\": false\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/questionnaires"
+          }
+        },
+        {
+          "name": "Update questionnaire",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Satisfaction atelier J1\",\n  \"published\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/questionnaires/{{questionnaireId}}"
+          }
+        },
+        {
+          "name": "Add question",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Comment évaluez-vous la qualité des interventions ?\",\n  \"type\": \"RATING\",\n  \"options\": [],\n  \"sortOrder\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/questionnaires/{{questionnaireId}}/questions"
+          }
+        },
+        {
+          "name": "Add question (single choice)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Quel thème vous a le plus intéressé ?\",\n  \"type\": \"SINGLE_CHOICE\",\n  \"options\": [\"Digital banking\", \"Assurance vie\", \"Cybersécurité\", \"Conformité\"],\n  \"sortOrder\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/questionnaires/{{questionnaireId}}/questions"
+          }
+        },
+        {
+          "name": "Analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backoffice/questionnaires/{{questionnaireId}}/analytics"
+          }
+        },
+        {
+          "name": "Delete questionnaire",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/backoffice/questionnaires/{{questionnaireId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Badge",
+      "item": [
+        {
+          "name": "Scan QR (check-in)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qrToken\": \"{{qrToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/backoffice/badge/scan",
+            "description": "Rôles : SUPER_ADMIN, ADMIN, HOST. Exécuter d'abord « Generate QR code » pour remplir {{qrToken}}."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit logs",
+      "item": [
+        {
+          "name": "List audit logs (paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/backoffice/audit-logs?page=0&size=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "backoffice", "audit-logs"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "50" },
+                { "key": "sort", "value": "timestamp,desc", "disabled": true }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
